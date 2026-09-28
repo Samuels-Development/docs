@@ -8,8 +8,8 @@ Built on an in-house compatibility bridge, the same resource runs on **QBCore, Q
 
 ### Co-op Bomb Defusal
 
-- One player - the **Defuser** - works a 3D briefcase bomb up close; everyone else - the **Experts** - reads the paper **field manual**. Nobody sees both
-- **14 modules**: wires, the button, keypads, Simon says, who's on first, memory, Morse code, complicated wires, wire sequences, mazes, passwords, and three **needy** modules (venting gas, capacitor discharge, knobs)
+- One player - the **Defuser** - works a 3D briefcase bomb up close; everyone else - the **Experts** - reads the paper **field manual** (Field Defusal Procedures). Nobody sees both
+- **14 original modules**: Wires, Big Button, Glyph Keypad, Relay Lamps, Call Sign, Recall, Beacon, Tagged Wires, Patch Panel, Maze, Codeword, and three **nuisance** (needy) modules: Pressure Valve, Bleed Lever, Selector Dial
 - Every bomb is dealt from a **seed** - edgework, serial number, batteries, indicators, and ports all change the rules, exactly as the manual says
 - A strike clock, a real countdown on the casing, and a bang that breaches walls if the Defuser runs out of luck
 - Bombs are **real props in the world**, built from modular pieces so each one shows the modules it actually has
