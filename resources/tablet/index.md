@@ -3,7 +3,7 @@ title: Tablet
 description: A companion tablet for sd-phone. Same apps, same accounts, same data, on a bigger screen, plus a police MDT.
 ---
 
-# Tablet <VersionBadge repo="sd-tablet" fallback="0.1.0" />
+# Tablet <VersionBadge repo="sd-tablet" fallback="1.0.8" />
 
 `sd-tablet` is a second device for the same character. Pick up the tablet and you are looking at the phone you already had, on a bigger screen: the same Messages threads, the same Photogram account, the same wallet, the same installed apps, the same wallpaper and passcode.
 

@@ -8,17 +8,32 @@ const props = defineProps({
 
 const version = ref(props.fallback)
 
-onMounted(async () => {
-  try {
+const sources = [
+  async () => {
     const res = await fetch(`https://api.github.com/repos/sd-versions/${props.repo}/tags`)
-    if (res.ok) {
-      const tags = await res.json()
-      if (tags.length > 0) {
-        version.value = tags[0].name
+    if (!res.ok) return null
+    const tags = await res.json()
+    return tags[0]?.name ?? null
+  },
+  async () => {
+    const res = await fetch(`https://api.github.com/repos/Samuels-Development/${props.repo}/releases/latest`)
+    if (!res.ok) return null
+    const release = await res.json()
+    return release.tag_name ?? null
+  },
+]
+
+onMounted(async () => {
+  for (const source of sources) {
+    try {
+      const tag = await source()
+      if (tag) {
+        version.value = tag.replace(/^v/, '')
+        return
       }
+    } catch {
+      // try the next source, then keep the fallback
     }
-  } catch {
-    // keep fallback
   }
 })
 </script>

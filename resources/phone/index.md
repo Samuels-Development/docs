@@ -3,7 +3,7 @@ title: Phone
 description: An iOS-themed smartphone with 45+ apps, real app accounts, a live game-view camera, online multiplayer games, and drop-in lb-phone compatibility.
 ---
 
-# Phone <VersionBadge repo="sd-phone" fallback="0.1.0" />
+# Phone <VersionBadge repo="sd-phone" fallback="1.0.8" />
 
 `sd-phone` is an iOS-themed in-game smartphone: lockscreen with Face Unlock and passcode, customizable homescreen, notification banners with persistent unread badges, an app switcher, and 45+ apps backed by real server modules.
 

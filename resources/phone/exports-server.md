@@ -1887,7 +1887,7 @@ exports['sd-phone']:messageCompany(source, {
 
 ### fireEmployee
 
-Fire a character from a job the way the Services app's Fire button does, and take the job off their phone's job list. Call it from a boss menu or any other script that fires people: without it the job stays saved on their phone, and switching to it there hires them straight back. There are no permission checks, so your script decides who may fire whom. Needs sd-phone 1.1 or newer.
+Fire a character from a job the way the Services app's Fire button does, and take the job off their phone's job list. Call it from a boss menu or any other script that fires people: without it the job stays saved on their phone, and switching to it there hires them straight back. There are no permission checks, so your script decides who may fire whom. Needs sd-phone 1.0.8 or newer.
 
 - **Online and working that job right now:** the framework moves them to the unemployed job (on ox_core and ND the group is removed), and the job leaves their phone's list.
 - **On another job, or offline:** the job leaves their phone's list. If the framework still has them in it, they are moved to unemployed the next time they load in with it as their active job.
