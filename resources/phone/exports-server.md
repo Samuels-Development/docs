@@ -1885,6 +1885,47 @@ exports['sd-phone']:messageCompany(source, {
 })
 ```
 
+### fireEmployee
+
+Fire a character from a job the way the Services app's Fire button does, and take the job off their phone's job list. Call it from a boss menu or any other script that fires people: without it the job stays saved on their phone, and switching to it there hires them straight back. There are no permission checks, so your script decides who may fire whom. Needs sd-phone 1.1 or newer.
+
+- **Online and working that job right now:** the framework moves them to the unemployed job (on ox_core and ND the group is removed), and the job leaves their phone's list.
+- **On another job, or offline:** the job leaves their phone's list. If the framework still has them in it, they are moved to unemployed the next time they load in with it as their active job.
+
+Every online boss of that company sees their Services roster refresh.
+
+**Syntax**
+```lua
+local fired = exports['sd-phone']:fireEmployee(citizenid, job)
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `citizenid` | `string` | The character's framework ID: `citizenid` on QBCore and QBox, `identifier` on ESX |
+| `job` | `string` | The framework job name, e.g. `'police'` |
+
+| Return | Type | Description |
+|---|---|---|
+| `fired` | `boolean` | `true` when they were removed. `false` when there was nothing to remove (they hold no such job, in the framework or on their phone), the job is in `JobBlacklist`, or the framework refused to fire an online player |
+
+**Example**
+```lua
+if exports['sd-phone']:fireEmployee(citizenid, 'mechanic') then
+    print(('%s no longer works at the mechanic'):format(citizenid))
+end
+```
+
+::: tip Using qbx_management?
+Its boss menu fires through qbx_core and does not tell the phone, so the job stays on the fired player's phone. In `qbx_management/server/main.lua`, find the job branch of `fireEmployee` and add one line after the `assert`:
+```lua
+if groupType == 'job' then
+    local success, errorResult = exports.qbx_core:RemovePlayerFromJob(employee.PlayerData.citizenid, groupName)
+    assert(success, errorResult?.message)
+    exports['sd-phone']:fireEmployee(employee.PlayerData.citizenid, groupName)
+else
+```
+:::
+
 The Weazel News exports publish to the news app as a trusted caller.
 
 ## Weazel News
