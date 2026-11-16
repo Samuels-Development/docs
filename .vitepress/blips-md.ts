@@ -32,12 +32,12 @@ interface Colour {
 }
 
 const CATEGORY_NAMES: Record<string, string> = {
-  shops: 'Shops and places',
+  shops: 'Shops & places',
   property: 'Property',
   vehicles: 'Vehicles',
   weapons: 'Weapons',
-  emergency: 'Police and EMS',
-  crime: 'Crime and heists',
+  emergency: 'Police & EMS',
+  crime: 'Crime & heists',
   missions: 'Missions',
   activities: 'Activities',
   people: 'People',

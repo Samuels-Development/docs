@@ -2,7 +2,6 @@
 title: Blip Library
 description: Every GTA V map blip sprite and colour, searchable by what it shows or what it is for, with copy-ready Lua, JavaScript and config snippets.
 layout: page
-sidebar: false
 ---
 
 <script setup>

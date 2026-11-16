@@ -48,12 +48,12 @@ export type CategoryKey =
 
 /** Browse order, with a sprite that stands for each category on its chip. */
 export const CATEGORIES: { key: CategoryKey; label: string; icon: number }[] = [
-  { key: 'shops', label: 'Shops and places', icon: 52 },
+  { key: 'shops', label: 'Shops & places', icon: 52 },
   { key: 'property', label: 'Property', icon: 40 },
   { key: 'vehicles', label: 'Vehicles', icon: 225 },
   { key: 'weapons', label: 'Weapons', icon: 110 },
-  { key: 'emergency', label: 'Police and EMS', icon: 60 },
-  { key: 'crime', label: 'Crime and heists', icon: 140 },
+  { key: 'emergency', label: 'Police & EMS', icon: 60 },
+  { key: 'crime', label: 'Crime & heists', icon: 140 },
   { key: 'missions', label: 'Missions', icon: 535 },
   { key: 'activities', label: 'Activities', icon: 38 },
   { key: 'people', label: 'People', icon: 280 },
@@ -76,6 +76,101 @@ export const EMPTY_IDS: Set<number> = (() => {
   for (let i = 0; i <= max; i++) if (!BY_ID.has(i)) out.add(i)
   return out
 })()
+
+/* ------------------------------------------------------------ shortcuts -- */
+
+/** The blips RP servers place most, shown before anything is typed. */
+export const COMMON_PICKS: { label: string; id: number; query: string }[] = [
+  { label: 'Store', id: 52, query: 'store' },
+  { label: 'Clothing', id: 73, query: 'clothes' },
+  { label: 'Barber', id: 71, query: 'barber' },
+  { label: 'Tattoo', id: 75, query: 'tattoo' },
+  { label: 'Mechanic', id: 446, query: 'mechanic' },
+  { label: 'Garage', id: 357, query: 'garage' },
+  { label: 'Impound', id: 68, query: 'impound' },
+  { label: 'Hospital', id: 61, query: 'hospital' },
+  { label: 'Police', id: 60, query: 'police station' },
+  { label: 'Bank', id: 108, query: 'bank' },
+  { label: 'Gas station', id: 361, query: 'gas station' },
+  { label: 'Car dealer', id: 326, query: 'dealership' },
+  { label: 'Gun shop', id: 110, query: 'gun shop' },
+  { label: 'Bar', id: 93, query: 'bar' },
+  { label: 'Taxi', id: 198, query: 'taxi' },
+  { label: 'Trucking', id: 477, query: 'trucker' },
+  { label: 'Fishing', id: 68, query: 'fishing' },
+  { label: 'Pawn shop', id: 431, query: 'pawn shop' },
+  { label: 'Casino', id: 679, query: 'casino' },
+  { label: 'Weed', id: 140, query: 'weed' },
+]
+
+export interface ScriptUse {
+  script: string
+  use: string
+  link: string
+}
+
+/**
+ * Where our own resources use a sprite by default, read from their config
+ * pages. Location blips and police alert blips both count: a server owner
+ * changing one usually wants to know what else already uses that icon.
+ */
+export const USED_BY: Record<number, ScriptUse[]> = (() => {
+  const rows: [number, string, string, string][] = [
+    [106, 'Beekeeping', 'Beekeeper blip', '/resources/beekeeping/configuration'],
+    [40, 'Beekeeping', 'Bee house and hive blips', '/resources/beekeeping/configuration'],
+    [106, 'Bobcat Security Heist', 'Location blip', '/resources/bobcat/configuration'],
+    [313, 'Bobcat Security Heist', 'Police alert', '/resources/bobcat/configuration'],
+    [480, 'Coke Mission', 'Location blip', '/resources/cokemission/configuration'],
+    [501, 'Coke Mission', 'Police alert', '/resources/cokemission/configuration'],
+    [566, 'Advanced Crafting', 'Workbench and vendor blips', '/resources/crafting/config-main'],
+    [866, 'Dead Drop', 'Signal mast blips', '/resources/deaddrop/configuration'],
+    [161, 'Dead Drop', 'Police alert', '/resources/deaddrop/configuration'],
+    [480, 'Dumpster Diving', 'Hobo King blip', '/resources/dumpsters/configuration'],
+    [365, 'Dumpster Diving', 'Recycler blips', '/resources/dumpsters/recycler'],
+    [310, 'Horde Mission', 'Map entry blip', '/resources/horde/creating-maps'],
+    [378, 'Oil Rig Heist', 'Location blip', '/resources/oilrig/configuration'],
+    [310, 'Oil Rig Heist', 'Police alert', '/resources/oilrig/configuration'],
+    [480, 'Oxy Run', 'Location blip', '/resources/oxyrun/configuration'],
+    [51, 'Oxy Run', 'Police alert', '/resources/oxyrun/configuration'],
+    [108, 'Pacific Bank Heist', 'Police alert', '/resources/pacificbank/configuration'],
+    [431, 'Petty Crimes', 'Mail theft alert', '/resources/pettycrime/configuration'],
+    [51, 'Corner Selling', 'Selling zone blips', '/resources/selling/configuration'],
+    [480, 'Corner Selling', 'Location blip', '/resources/selling/configuration'],
+    [310, 'Corner Selling', 'Police alert', '/resources/selling/configuration'],
+    [52, 'Shops Pro', 'Shop blips', '/resources/shops/config-shops'],
+    [267, 'Shops Pro', 'Example shop blip', '/resources/shops/config-shops'],
+    [605, 'Shops Pro', 'Example shop blip', '/resources/shops/config-shops'],
+    [40, 'Traphouse Robbery', 'Location blip', '/resources/traphouse/configuration'],
+    [310, 'Traphouse Robbery', 'Police alert', '/resources/traphouse/configuration'],
+    [473, 'Warehouse Heist', 'Location blip', '/resources/warehouse/configuration'],
+    [303, 'Warehouse Heist', 'Police alert', '/resources/warehouse/configuration'],
+    [455, 'Yacht Heist', 'Location blip', '/resources/yacht/configuration'],
+    [108, 'Yacht Heist', 'Police alert', '/resources/yacht/configuration'],
+  ]
+  const out: Record<number, ScriptUse[]> = {}
+  for (const [id, script, use, link] of rows) (out[id] ??= []).push({ script, use, link })
+  return out
+})()
+
+/**
+ * Blips that resemble this one: shared tags count most, then words in the
+ * picture, then the category. Blank sprites are left out; nobody wants a
+ * suggestion they cannot see.
+ */
+export function similar(blip: Blip, count = 8): Blip[] {
+  const tags = new Set(blip.tags)
+  const looks = new Set((blip.looks ?? '').toLowerCase().split(/\W+/).filter((w) => w.length > 2))
+  const scored: { b: Blip; s: number }[] = []
+  for (const b of BLIPS) {
+    if (b.id === blip.id || b.blank) continue
+    let s = 0
+    for (const t of b.tags) if (tags.has(t)) s += 3
+    for (const w of (b.looks ?? '').toLowerCase().split(/\W+/)) if (looks.has(w)) s += 2
+    if (b.cat === blip.cat) s += 1
+    if (s > 3) scored.push({ b, s })
+  }
+  return scored.sort((x, y) => y.s - x.s || x.b.id - y.b.id).slice(0, count).map((x) => x.b)
+}
 
 /* ---------------------------------------------------------------- search -- */
 
