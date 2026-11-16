@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { writeLlmsFiles } from './llms'
+import { writeBlipsMarkdown } from './blips-md'
 
 const globalSidebar = [
   {
@@ -549,6 +550,12 @@ const globalSidebar = [
     ],
   },
   {
+    text: 'Tools',
+    items: [
+      { text: 'Blip Library', link: '/tools/blips' },
+    ],
+  },
+  {
     text: 'FAQ',
     items: [
       { text: 'General FAQ', link: '/faq/' },
@@ -576,6 +583,8 @@ export default defineConfig({
    */
   buildEnd(siteConfig) {
     writeLlmsFiles(siteConfig.srcDir, siteConfig.outDir, globalSidebar)
+    // After the generic pass, which only sees the page's component tag.
+    writeBlipsMarkdown(siteConfig.outDir)
   },
 
   head: [
@@ -617,6 +626,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Home', link: '/' },
+      { text: 'Blip Library', link: '/tools/blips' },
       { text: 'Store', link: 'https://fivem.samueldev.shop' },
     ],
 
