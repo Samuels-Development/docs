@@ -2200,12 +2200,12 @@ local ok, err = exports['sd-phone']:setSimNumber(source, number)
 | Parameter | Type | Description |
 |---|---|---|
 | `source` | `number` | The player's server ID |
-| `number` | `string` | Requested number; digits are kept, 3 to 15 of them |
+| `number` | `string` | Requested number; digits are kept. It must be a length the server accepts: `Length`, a `Formats` length, or the `Custom` range in `configs/phone.lua` (2 to 3 digits by default, see [custom numbers](/resources/phone/configuration#custom-short-numbers)), and cannot start with `0` |
 
 | Return | Type | Description |
 |---|---|---|
 | `ok` | `boolean` | `true` on success |
-| `err` | `string?` | On failure: `'invalid'` (bad input or SIM mode off), `'no_sim'`, or `'taken'` |
+| `err` | `string?` | On failure: `'invalid'` (bad input or SIM mode off), `'reserved'` (a company or emergency line), `'no_sim'`, or `'taken'` |
 
 **Example**
 ```lua

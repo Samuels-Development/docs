@@ -18,7 +18,7 @@ Server-only secrets (`configs/server/apikeys.lua`) are deliberately excluded fro
 | `config.lua` | The index that merges the per-app files; debug flag |
 | `phone.lua` | Open/close behaviour, keybind, the phone item list and their frame colours, the [phone number format](#phone-number-format), and the video-call TURN reminder |
 | `uniqueandsim.lua` | [Unique phones, SIM cards, built-in numbers, cloud backups](/resources/phone/unique-phones) |
-| `apps.lua` | Dock, home wallpaper, and the full app catalog. Per app: `base = true` ships it uninstallable; `enabled = false` disables it server-wide — hidden from the home screen and App Store, and removed from phones that had it installed; `requires = {}` hides it from a player until they clear a gate |
+| `apps.lua` | Dock, home wallpaper, and the full app catalog. Per app: `base = true` ships it uninstallable; `enabled = false` disables it server-wide: hidden from the home screen and App Store, removed from phones that had it installed, and its notification banners dropped (emergency alerts still show); `requires = {}` hides it from a player until they clear a gate |
 | `lockscreen.lua` | Lockscreen appearance |
 | `statusbar.lua` | Carrier text, the battery indicator, and the fallback signal bars used when cell towers are off |
 | `celltowers.lua` | [Cell service](#cell-service): mast positions and coverage, capability thresholds, map blips |
@@ -54,6 +54,20 @@ Number = {
 ```
 
 Every length listed here, plus `Length` itself, is also accepted when an admin assigns a number by hand, so an older number can still be corrected after the change.
+
+### Custom (short) numbers
+
+`Custom` widens what can be handed out **by hand** without changing what gets generated. Everyone still receives a `Length`-digit number; an admin can then give a chosen player a 2 or 3 digit one from the phone admin panel (Players, open the player, Change phone number), or your own script can sell them through the [`setSimNumber`](/resources/phone/exports-server#setsimnumber) export.
+
+```lua
+Number = {
+    Length = 10,
+    Formats = { [10] = '(XXX) XXX-XXXX' },
+    Custom  = { MinLength = 2, MaxLength = 3 },  -- default; nil to accept only the lengths above
+},
+```
+
+Every digit count inside the range is accepted alongside `Length` and the `Formats` lengths. The range must sit inside 2 to 15 (a bad one is ignored with the reason printed on boot), a custom number cannot start with `0`, and a company or emergency line such as `911` is refused because the dialler resolves those ahead of player numbers. Short numbers have no display pattern unless you add one to `Formats`, so `77` shows as `77`.
 
 ## Cell service
 
@@ -316,7 +330,7 @@ built-in one.
 | File | Covers |
 |---|---|
 | `photos.lua` | Camera and gallery caps, upload limits |
-| `voice.lua` | Voice capture for camera videos and Photogram Live (nearby-voice TURN setup) |
+| `voice.lua` | The voice script behind calls and radio, and the optional [TURN relay](./installation#_5-turn-on-video-calls-turn) for video calls and nearby-voice capture in camera clips |
 | `voicememos.lua` | Recording caps |
 | `photogram.lua` | Photogram feed and live-streaming knobs |
 | `birdy.lua` | Birdy post rules |

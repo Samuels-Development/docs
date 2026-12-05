@@ -1,92 +1,131 @@
 ---
 title: Live Broadcasts
-description: How Photogram Live and Vibez Live travel, what they cost your server, and the optional relay that takes the load off it.
+description: Turn on Photogram Live and Vibez Live, and set up the relay so live video does not cut out.
 ---
 
 # Live Broadcasts
 
-Two features in the phone move live video across the network: **Photogram Live** and **Vibez Live**. Both are off by default, both work with nothing configured once you switch them on, and both cost your server bandwidth on every viewer. This page is about that cost and what you can do about it.
+**Photogram Live** and **Vibez Live** let players broadcast live video. Two steps: turn it on, then set up the relay so it runs smoothly. Bodycams are different and need none of this ([see below](#bodycams)).
 
-MDT bodycams and dashcams are on this page too, but only to say that they are not part of the problem. See [Bodycams cost nothing](#bodycams-cost-nothing) below.
+## Step 1: Turn it on
 
-## The two ways a broadcast travels
+In `configs/photogram.lua`, find `Live` and set:
 
-**Through the game server.** The broadcaster encodes, the picture crosses to your server, and your server sends a copy to each viewer. This always works and needs nothing set up, which is why it is the default. It is also the expensive one: one copy per viewer, at the bitrate you configured.
-
-**Through the media relay.** A small WebSocket server carries the bytes instead of the game server. One upload from the broadcaster no matter how many watch, and nothing on the game thread. This one needs a hostname and a certificate, which is why it is opt-in.
-
-Nobody chooses between these by hand. A viewer takes the relay when one is available and falls back on its own, and the only sign of which it landed on is a small label on the picture: **Server** or **Relay**.
-
-## Bodycams cost nothing
-
-It is worth being clear about this, because it is the opposite of what most people expect.
-
-An MDT bodycam or dashcam sends **no video anywhere**. The watching terminal renders the officer's viewpoint in its own game engine, attaching a scripted camera to the officer's ped and drawing the HUD over the top. The officer's client does no encoding and uploads nothing.
-
-That means bodycams need no relay, no TURN server and no bandwidth budget. The only setting that matters is how many terminals may watch one officer at once, in `configs/bodycam.lua`:
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `MaxViewers` | `6` | Terminals allowed on one officer's camera at once (`0` = unlimited) |
-| `IdleSeconds` | `15` | How long a viewer may go quiet before the server stops counting them |
-
-Bodycam **recordings** are a separate thing and do move bytes: the watching terminal encodes what it is already rendering and uploads it to the server for storage. Those are governed by the `Recording` block in the same file.
-
-## What Live costs, and the knobs that bound it
-
-Every viewer on the server path costs your server one copy of the stream. At the shipped defaults that is roughly 900 kbit/s per viewer, so a stream with 20 viewers is about 18 Mbit/s of server uplink.
-
-The settings live in `configs/photogram.lua` under `Live` (Vibez Live has an equivalent block):
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `Enabled` | `false` | Whether players can broadcast at all. Off by default precisely because of the bandwidth cost |
-| `MaxViewers` | `50` | Concurrent viewers on one stream (`0` = unlimited). The main protection knob on a large server |
-| `Bitrate` | `900000` | Encode bitrate in bits/s. Higher is sharper and costs proportionally more per viewer |
-| `Fps` | `25` | Broadcaster capture and encode frame rate |
-| `TimesliceMs` | `250` | How often the encoder emits a chunk. Lower is lower latency, slightly more overhead |
-| `KeyframeMs` | `4000` | How often the stream re-anchors, so people joining mid-stream get a clean picture quickly |
-
-`MaxViewers` multiplied by `Bitrate` is your worst case for a single stream. If that number worries you, the relay below removes it.
-
-## The relay
-
-Worth turning on when live broadcasts have real audiences. Set `Enabled = true` in `configs/media.lua` and it runs inside the resource: no Node to install, no second process, no signing key to generate and no port to choose. The console tells you the port it took.
-
-```
-[sd-phone:media] relay ready at ws://127.0.0.1:30567 · 45s tokens
+```lua
+Live = {
+    Enabled = true,
+},
 ```
 
-That address is the machine it is running on, which is your server, not your players. **This is the part nothing can do for you:** the phone's browser refuses an insecure connection to anything but the machine it is running on, and rejects a self-signed certificate, so real players need TLS in front of the relay and its public address in a convar:
+Restart the resource. Players now have a **Go Live** button. That is all it takes to work.
+
+::: warning This works, but it can cut out
+With only Step 1, video runs through your game server, and on a busy stream a viewer can drop to a black **"No picture from this live"** screen. Step 2 fixes that. Do it before players rely on Live.
+:::
+
+## Step 2: Set up the relay (stops the cutting out)
+
+The relay is a small server that carries the video the right way. Set it up once and the cutting out is gone.
+
+**1. Turn the relay on.** In `configs/media.lua`:
+
+```lua
+Enabled = true,
+```
+
+**2. Restart, and read the console for the port:**
+
+```
+[sd-phone:media] relay ready at ws://127.0.0.1:30567
+```
+
+**3. Put a domain in front of that port, with HTTPS.**
+
+The relay is only listening on a plain local address on your server, and phones refuse to connect to that. A phone will only talk to a relay over a secure `wss://` address backed by a real certificate. To give it one, you point a domain at your server and run a small program called a **reverse proxy** in front of the relay: it accepts the secure public connection from players and quietly hands it to the relay on `127.0.0.1:30567`.
+
+You need two things.
+
+- **A domain or subdomain pointed at your server.** Add a DNS `A` record, for example `media.yourserver.com` pointing at your server's public IP. Your domain registrar or [Cloudflare DNS](https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-dns-records/) (free) does this.
+- **A reverse proxy on the server.** Pick one below. If you have never done this, use Caddy.
+
+**Easiest, Caddy (free, automatic certificate).** [Caddy](https://caddyserver.com/) is a tiny web server that fetches and renews the HTTPS certificate for you, so there is nothing to buy or configure. [Install it](https://caddyserver.com/docs/install), make a file named `Caddyfile` with the three lines below, then run `caddy run` in that folder (or `caddy start` to keep it running in the background):
+
+```caddyfile
+media.yourserver.com {
+    reverse_proxy 127.0.0.1:30567
+}
+```
+
+That is the whole setup. Caddy gets the certificate on the first connection. More detail in the [Caddy reverse-proxy quick-start](https://caddyserver.com/docs/quick-starts/reverse-proxy).
+
+**If you already run nginx.** Add a server block, using your own certificate (a free one from [Let's Encrypt via certbot](https://certbot.eff.org/)). The `Upgrade` and `Connection` lines are required, without them the connection the relay needs will not open:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name media.yourserver.com;
+
+    ssl_certificate     /etc/letsencrypt/live/media.yourserver.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/media.yourserver.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:30567;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+    }
+}
+```
+
+**Behind Cloudflare's proxy (orange cloud)?** Turn on **Network → WebSockets** for that domain in the Cloudflare dashboard, or live streams will not connect. Nothing else changes.
+
+`media-server/README.md` in the resource has these same proxy examples plus how to run the relay as a background service.
+
+**4. Tell the phone the address.** In `server.cfg`:
 
 ```cfg
 set sd_phone_relay_url "wss://media.example.com/ws"
 ```
 
-The simplest way to get there is a reverse proxy that handles certificates for you, pointed at the port the console printed:
+**5. Restart and check.** Open a live stream. A small **Relay** label on the picture means it worked. **Server** means it is still on the old path.
 
-```caddyfile
-media.example.com {
-    reverse_proxy 127.0.0.1:30567
-}
-```
+::: tip Two rules the browser will not bend
+The address must start with `wss://`, and the certificate must be real (a free Let's Encrypt or Cloudflare one is fine). A plain `ws://` or a self-signed certificate will not connect.
+:::
 
-Until that is set, the console says so rather than leaving you guessing:
+Just testing on your own PC? Skip the domain and use `set sd_phone_relay_loopback 1` instead. Running the relay on a separate machine? Set `SelfHost = false` in `configs/media.lua` and follow `media-server/README.md`.
 
-```
-[sd-phone:media] the relay is up on port 30567, but no address is set for it. Put TLS
-in front and `set sd_phone_relay_url "wss://your.host/ws"`, or `set sd_phone_relay_loopback 1`
-to test it on this machine.
-```
+## Settings
 
-To run the relay on its own box instead, set `SelfHost = false` in `configs/media.lua` and follow `media-server/README.md`.
+`configs/photogram.lua` under `Live`. Vibez Live uses the same behaviour and the same relay.
 
-## When something looks wrong
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `Enabled` | `false` | Lets players broadcast |
+| `MaxViewers` | `50` | Viewers per stream (`0` = unlimited) |
+| `Bitrate` | `900000` | Quality in bits/s. Higher looks better and costs more |
+| `Fps` | `25` | Frame rate |
+| `TimesliceMs` | `250` | Leave this alone |
+| `KeyframeMs` | `4000` | How fast someone joining mid-stream sees a picture |
 
-**A viewer says Server when you expected Relay.** The relay is not configured, or its address is not reachable from the player's machine. The stream still works, it is just going through your game server. The console line above tells you which of the two it is.
+Without the relay, every viewer costs your server one copy of the stream (about `Bitrate` each). The relay removes that cost, so it is worth setting up once you have real audiences.
 
-**The relay never connects.** The address in `sd_phone_relay_url` has to be reachable by your players and it has to be `wss://`. A self-signed certificate does not work, and neither does a plain `ws://` address to anything but the player's own machine.
+## Fixes
 
-**Live is missing from the app entirely.** `Live.Enabled` is `false` in `configs/photogram.lua`, which is the default. The Go Live action is hidden and the server refuses to start a broadcast until you switch it on.
+| Problem | Fix |
+| --- | --- |
+| Black **"No picture from this live"** | Set up the relay ([Step 2](#step-2-set-up-the-relay-stops-the-cutting-out)). No relay yet? Lower `Bitrate` in `configs/photogram.lua`. |
+| Label says **Server**, you wanted **Relay** | The relay address is missing or your players cannot reach it. Recheck `sd_phone_relay_url` and that the domain loads. |
+| Relay will not connect | The address must be `wss://` with a real certificate. `ws://` and self-signed do not work. |
+| No **Go Live** button | `Live.Enabled` is still `false` in `configs/photogram.lua`. |
 
-**A bodycam looks wrong.** Nothing on this page applies. Bodycams do not stream, so relay and bandwidth settings cannot affect them.
+## Not the same as video calls
+
+Live does **not** use TURN. TURN is only for video calls, set up in [installation step 5](./installation#_5-turn-on-video-calls-turn). Adding TURN keys does nothing for Live. The relay above is what Live needs.
+
+Why the difference: a video call is one person to one person, so TURN can relay it. A broadcast is one person to many, and no home connection can upload a copy to every viewer. The relay is the thing that takes one upload and sends it to everyone.
+
+## Bodycams
+
+MDT bodycams and dashcams do **not** stream video, so nothing on this page affects them. The watching terminal draws the officer's view in its own game engine. The only setting is how many terminals may watch one officer at once, `MaxViewers` in `configs/bodycam.lua`.

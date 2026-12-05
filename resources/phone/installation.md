@@ -14,12 +14,12 @@ There are two ways to get the phone. Pick **one**. If you are not sure, use the 
 This is what almost everyone should use. It is the phone fully built, with nothing left to compile. Just download, unzip, and drop it in.
 
 1. Go to the [Releases page](https://github.com/Samuels-Development/sd-phone/releases).
-2. Open the latest release, expand **Assets**, and download the file named `sd-phone-<version>.zip` (for example `sd-phone-v1.0.0.zip`).
+2. Open the latest release, expand **Assets**, and download the file named `sd-phone.zip`.
 3. Unzip it. You get a folder called `sd-phone`. Drop that folder into your server's `resources`.
 4. Skip the rest of this section and continue with [Dependencies](#dependencies) below.
 
-::: danger Download the `sd-phone-...zip`, NOT "Source code (zip)"
-Every release also shows a **Source code (zip)** / **Source code (tar.gz)** link. That one is **not built** and the phone will open to a blank black screen if you use it. Only download the asset named `sd-phone-<version>.zip`. If you genuinely want to edit the code, read the next part.
+::: danger Download `sd-phone.zip`, NOT "Source code (zip)"
+Every release also shows a **Source code (zip)** / **Source code (tar.gz)** link. That one is **not built** and the phone will open to a blank black screen if you use it. Only download the asset named `sd-phone.zip`. If you genuinely want to edit the code, read the next part.
 :::
 
 ### Building from source (only if you want to edit the code)
@@ -85,100 +85,40 @@ Database tables create themselves on first boot. The only SQL on this page is th
 
 ## <span class="step-num">2</span> Add Items
 
-Register **8 items**, one per frame colour. Each item maps to a frame colour and its matching in-hand prop.
+Register one item per phone you want on your server. The item decides what the phone is: its frame colour, whether it folds, and which design it has.
+
+| Item | What it is |
+| --- | --- |
+| `phone_<colour>` | the regular phone |
+| `phone_fold_<colour>` | the foldable: a hinge down the back, and it opens to twice the width |
+| `phone_slate_<colour>` | the Slate design: flat sides and a camera bar |
+| `phone_slate_fold_<colour>` | the Slate foldable |
+
+There are 41 colours, so 164 items in all. Add as many or as few as you like; a phone that is not in your inventory simply cannot be given. The blocks below hold every item, grouped by kind, with the phone case item at the end; copy the whole block or just the groups you want. The same lists as files:
+
+<a href="/configs/sd-phone-items-ox.lua" download class="download-link">ox_inventory: all items</a>
+<a href="/configs/sd-phone-items-qb.lua" download class="download-link">qb-core / qbx_core: all items</a>
+<a href="/configs/sd-phone-items-esx.sql" download class="download-link">ESX: all items (SQL)</a>
+
+::: tip Which version has what
+Release 1.1.0 has the first eight regular colours. The other colours, the foldable and Slate items and [phone cases](#phone-cases) are on the `main` branch and ship with the next release. Trimming the list is done in `Items` in `configs/phone.lua`.
+:::
 
 ::: code-group
 
-```lua [ox_inventory]
-['phone_black'] = {
-    label = 'Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_black' }
-},
+<<< @/public/configs/sd-phone-items-ox.lua{lua} [ox_inventory]
 
-['phone_blue'] = {
-    label = 'Blue Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_blue' }
-},
+<<< @/public/configs/sd-phone-items-qb.lua{lua} [qb-core / qbx_core]
 
-['phone_green'] = {
-    label = 'Green Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_green' }
-},
-
-['phone_orange'] = {
-    label = 'Orange Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_orange' }
-},
-
-['phone_pink'] = {
-    label = 'Pink Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_pink' }
-},
-
-['phone_purple'] = {
-    label = 'Purple Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_purple' }
-},
-
-['phone_red'] = {
-    label = 'Red Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_red' }
-},
-
-['phone_yellow'] = {
-    label = 'Yellow Phone',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    server = { export = 'sd-phone.usePhone_yellow' }
-},
-```
-
-```lua [qb-core / qbx_core]
-['phone_black']  = { name = 'phone_black',  label = 'Phone',        weight = 190, type = 'item', image = 'phone_black.png',  unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_blue']   = { name = 'phone_blue',   label = 'Blue Phone',   weight = 190, type = 'item', image = 'phone_blue.png',   unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_green']  = { name = 'phone_green',  label = 'Green Phone',  weight = 190, type = 'item', image = 'phone_green.png',  unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_orange'] = { name = 'phone_orange', label = 'Orange Phone', weight = 190, type = 'item', image = 'phone_orange.png', unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_pink']   = { name = 'phone_pink',   label = 'Pink Phone',   weight = 190, type = 'item', image = 'phone_pink.png',   unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_purple'] = { name = 'phone_purple', label = 'Purple Phone', weight = 190, type = 'item', image = 'phone_purple.png', unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_red']    = { name = 'phone_red',    label = 'Red Phone',    weight = 190, type = 'item', image = 'phone_red.png',    unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-['phone_yellow'] = { name = 'phone_yellow', label = 'Yellow Phone', weight = 190, type = 'item', image = 'phone_yellow.png', unique = true, useable = true, shouldClose = true, description = 'A smartphone.' },
-```
-
-```sql [ESX]
-INSERT INTO `items` (`name`, `label`, `weight`, `rare`, `can_remove`) VALUES
-  ('phone_black',  'Phone',        190, 0, 1),
-  ('phone_blue',   'Blue Phone',   190, 0, 1),
-  ('phone_green',  'Green Phone',  190, 0, 1),
-  ('phone_orange', 'Orange Phone', 190, 0, 1),
-  ('phone_pink',   'Pink Phone',   190, 0, 1),
-  ('phone_purple', 'Purple Phone', 190, 0, 1),
-  ('phone_red',    'Red Phone',    190, 0, 1),
-  ('phone_yellow', 'Yellow Phone', 190, 0, 1);
-```
+<<< @/public/configs/sd-phone-items-esx.sql{sql} [ESX]
 
 :::
+
+::: tip ESX without a separate inventory: this is done for you
+ESX keeps its items in the `items` table, and an item missing from it can never be given or used. On ESX with no separate inventory resource, sd-phone adds the missing phone rows at boot and refreshes ESX's catalogue in place, no restart needed. To do it yourself instead, set `SeedEsxItems = false` in `configs/phone.lua` and import `sql/esx_items.sql`. Servers running ox_inventory, qs, tgiann or codem are untouched: add the items to that inventory as above.
+:::
+
+Players can also open the phone with a keybind (<kbd>F1</kbd> by default), which still needs one of these items. The **Racing** app is unlocked separately by a `racing_usb` item, used up when it is used: take the `requires` out of its row in `configs/apps.lua` to give it to everyone.
 
 ## <span class="step-num">3</span> Add Item Images
 
@@ -188,7 +128,7 @@ Copy the item icons from sd-phone's `images/` folder into your inventory's image
   title="Phone Item Images"
   zipName="sd-phone-images"
   :images="[
-    { src: '/items/phone/phone_black.png', name: 'phone_black.png', alt: 'Phone' },
+    { src: '/items/phone/phone_black.png', name: 'phone_black.png', alt: 'Black Phone' },
     { src: '/items/phone/phone_blue.png', name: 'phone_blue.png', alt: 'Blue Phone' },
     { src: '/items/phone/phone_green.png', name: 'phone_green.png', alt: 'Green Phone' },
     { src: '/items/phone/phone_orange.png', name: 'phone_orange.png', alt: 'Orange Phone' },
@@ -196,11 +136,168 @@ Copy the item icons from sd-phone's `images/` folder into your inventory's image
     { src: '/items/phone/phone_purple.png', name: 'phone_purple.png', alt: 'Purple Phone' },
     { src: '/items/phone/phone_red.png', name: 'phone_red.png', alt: 'Red Phone' },
     { src: '/items/phone/phone_yellow.png', name: 'phone_yellow.png', alt: 'Yellow Phone' },
+    { src: '/items/phone/phone_white.png', name: 'phone_white.png', alt: 'White Phone' },
+    { src: '/items/phone/phone_silver.png', name: 'phone_silver.png', alt: 'Silver Phone' },
+    { src: '/items/phone/phone_graphite.png', name: 'phone_graphite.png', alt: 'Graphite Phone' },
+    { src: '/items/phone/phone_titanium.png', name: 'phone_titanium.png', alt: 'Titanium Phone' },
+    { src: '/items/phone/phone_gold.png', name: 'phone_gold.png', alt: 'Gold Phone' },
+    { src: '/items/phone/phone_rosegold.png', name: 'phone_rosegold.png', alt: 'Rose Gold Phone' },
+    { src: '/items/phone/phone_bronze.png', name: 'phone_bronze.png', alt: 'Bronze Phone' },
+    { src: '/items/phone/phone_mocha.png', name: 'phone_mocha.png', alt: 'Mocha Phone' },
+    { src: '/items/phone/phone_cream.png', name: 'phone_cream.png', alt: 'Cream Phone' },
+    { src: '/items/phone/phone_burgundy.png', name: 'phone_burgundy.png', alt: 'Burgundy Phone' },
+    { src: '/items/phone/phone_coral.png', name: 'phone_coral.png', alt: 'Coral Phone' },
+    { src: '/items/phone/phone_peach.png', name: 'phone_peach.png', alt: 'Peach Phone' },
+    { src: '/items/phone/phone_lime.png', name: 'phone_lime.png', alt: 'Lime Phone' },
+    { src: '/items/phone/phone_mint.png', name: 'phone_mint.png', alt: 'Mint Phone' },
+    { src: '/items/phone/phone_sage.png', name: 'phone_sage.png', alt: 'Sage Phone' },
+    { src: '/items/phone/phone_forest.png', name: 'phone_forest.png', alt: 'Forest Phone' },
+    { src: '/items/phone/phone_teal.png', name: 'phone_teal.png', alt: 'Teal Phone' },
+    { src: '/items/phone/phone_cyan.png', name: 'phone_cyan.png', alt: 'Cyan Phone' },
+    { src: '/items/phone/phone_skyblue.png', name: 'phone_skyblue.png', alt: 'Sky Blue Phone' },
+    { src: '/items/phone/phone_navy.png', name: 'phone_navy.png', alt: 'Navy Phone' },
+    { src: '/items/phone/phone_indigo.png', name: 'phone_indigo.png', alt: 'Indigo Phone' },
+    { src: '/items/phone/phone_lavender.png', name: 'phone_lavender.png', alt: 'Lavender Phone' },
+    { src: '/items/phone/phone_magenta.png', name: 'phone_magenta.png', alt: 'Magenta Phone' },
+    { src: '/items/phone/phone_rose.png', name: 'phone_rose.png', alt: 'Rose Phone' },
+    { src: '/items/phone/phone_jetblack.png', name: 'phone_jetblack.png', alt: 'Jet Black Phone' },
+    { src: '/items/phone/phone_pearl.png', name: 'phone_pearl.png', alt: 'Pearl Phone' },
+    { src: '/items/phone/phone_ruby.png', name: 'phone_ruby.png', alt: 'Ruby Phone' },
+    { src: '/items/phone/phone_sapphire.png', name: 'phone_sapphire.png', alt: 'Sapphire Phone' },
+    { src: '/items/phone/phone_blackgold.png', name: 'phone_blackgold.png', alt: 'Black & Gold Phone' },
+    { src: '/items/phone/phone_whitegold.png', name: 'phone_whitegold.png', alt: 'White & Gold Phone' },
+    { src: '/items/phone/phone_leather_brown.png', name: 'phone_leather_brown.png', alt: 'Brown Leather Phone' },
+    { src: '/items/phone/phone_leather_black.png', name: 'phone_leather_black.png', alt: 'Black Leather Phone' },
+    { src: '/items/phone/phone_leather_tan.png', name: 'phone_leather_tan.png', alt: 'Tan Leather Phone' },
+    { src: '/items/phone/phone_fold_black.png', name: 'phone_fold_black.png', alt: 'Foldable Black Phone' },
+    { src: '/items/phone/phone_fold_blue.png', name: 'phone_fold_blue.png', alt: 'Foldable Blue Phone' },
+    { src: '/items/phone/phone_fold_green.png', name: 'phone_fold_green.png', alt: 'Foldable Green Phone' },
+    { src: '/items/phone/phone_fold_orange.png', name: 'phone_fold_orange.png', alt: 'Foldable Orange Phone' },
+    { src: '/items/phone/phone_fold_pink.png', name: 'phone_fold_pink.png', alt: 'Foldable Pink Phone' },
+    { src: '/items/phone/phone_fold_purple.png', name: 'phone_fold_purple.png', alt: 'Foldable Purple Phone' },
+    { src: '/items/phone/phone_fold_red.png', name: 'phone_fold_red.png', alt: 'Foldable Red Phone' },
+    { src: '/items/phone/phone_fold_yellow.png', name: 'phone_fold_yellow.png', alt: 'Foldable Yellow Phone' },
+    { src: '/items/phone/phone_fold_white.png', name: 'phone_fold_white.png', alt: 'Foldable White Phone' },
+    { src: '/items/phone/phone_fold_silver.png', name: 'phone_fold_silver.png', alt: 'Foldable Silver Phone' },
+    { src: '/items/phone/phone_fold_graphite.png', name: 'phone_fold_graphite.png', alt: 'Foldable Graphite Phone' },
+    { src: '/items/phone/phone_fold_titanium.png', name: 'phone_fold_titanium.png', alt: 'Foldable Titanium Phone' },
+    { src: '/items/phone/phone_fold_gold.png', name: 'phone_fold_gold.png', alt: 'Foldable Gold Phone' },
+    { src: '/items/phone/phone_fold_rosegold.png', name: 'phone_fold_rosegold.png', alt: 'Foldable Rose Gold Phone' },
+    { src: '/items/phone/phone_fold_bronze.png', name: 'phone_fold_bronze.png', alt: 'Foldable Bronze Phone' },
+    { src: '/items/phone/phone_fold_mocha.png', name: 'phone_fold_mocha.png', alt: 'Foldable Mocha Phone' },
+    { src: '/items/phone/phone_fold_cream.png', name: 'phone_fold_cream.png', alt: 'Foldable Cream Phone' },
+    { src: '/items/phone/phone_fold_burgundy.png', name: 'phone_fold_burgundy.png', alt: 'Foldable Burgundy Phone' },
+    { src: '/items/phone/phone_fold_coral.png', name: 'phone_fold_coral.png', alt: 'Foldable Coral Phone' },
+    { src: '/items/phone/phone_fold_peach.png', name: 'phone_fold_peach.png', alt: 'Foldable Peach Phone' },
+    { src: '/items/phone/phone_fold_lime.png', name: 'phone_fold_lime.png', alt: 'Foldable Lime Phone' },
+    { src: '/items/phone/phone_fold_mint.png', name: 'phone_fold_mint.png', alt: 'Foldable Mint Phone' },
+    { src: '/items/phone/phone_fold_sage.png', name: 'phone_fold_sage.png', alt: 'Foldable Sage Phone' },
+    { src: '/items/phone/phone_fold_forest.png', name: 'phone_fold_forest.png', alt: 'Foldable Forest Phone' },
+    { src: '/items/phone/phone_fold_teal.png', name: 'phone_fold_teal.png', alt: 'Foldable Teal Phone' },
+    { src: '/items/phone/phone_fold_cyan.png', name: 'phone_fold_cyan.png', alt: 'Foldable Cyan Phone' },
+    { src: '/items/phone/phone_fold_skyblue.png', name: 'phone_fold_skyblue.png', alt: 'Foldable Sky Blue Phone' },
+    { src: '/items/phone/phone_fold_navy.png', name: 'phone_fold_navy.png', alt: 'Foldable Navy Phone' },
+    { src: '/items/phone/phone_fold_indigo.png', name: 'phone_fold_indigo.png', alt: 'Foldable Indigo Phone' },
+    { src: '/items/phone/phone_fold_lavender.png', name: 'phone_fold_lavender.png', alt: 'Foldable Lavender Phone' },
+    { src: '/items/phone/phone_fold_magenta.png', name: 'phone_fold_magenta.png', alt: 'Foldable Magenta Phone' },
+    { src: '/items/phone/phone_fold_rose.png', name: 'phone_fold_rose.png', alt: 'Foldable Rose Phone' },
+    { src: '/items/phone/phone_fold_jetblack.png', name: 'phone_fold_jetblack.png', alt: 'Foldable Jet Black Phone' },
+    { src: '/items/phone/phone_fold_pearl.png', name: 'phone_fold_pearl.png', alt: 'Foldable Pearl Phone' },
+    { src: '/items/phone/phone_fold_ruby.png', name: 'phone_fold_ruby.png', alt: 'Foldable Ruby Phone' },
+    { src: '/items/phone/phone_fold_sapphire.png', name: 'phone_fold_sapphire.png', alt: 'Foldable Sapphire Phone' },
+    { src: '/items/phone/phone_fold_blackgold.png', name: 'phone_fold_blackgold.png', alt: 'Foldable Black & Gold Phone' },
+    { src: '/items/phone/phone_fold_whitegold.png', name: 'phone_fold_whitegold.png', alt: 'Foldable White & Gold Phone' },
+    { src: '/items/phone/phone_fold_leather_brown.png', name: 'phone_fold_leather_brown.png', alt: 'Foldable Brown Leather Phone' },
+    { src: '/items/phone/phone_fold_leather_black.png', name: 'phone_fold_leather_black.png', alt: 'Foldable Black Leather Phone' },
+    { src: '/items/phone/phone_fold_leather_tan.png', name: 'phone_fold_leather_tan.png', alt: 'Foldable Tan Leather Phone' },
+    { src: '/items/phone/phone_slate_black.png', name: 'phone_slate_black.png', alt: 'Black Slate Phone' },
+    { src: '/items/phone/phone_slate_blue.png', name: 'phone_slate_blue.png', alt: 'Blue Slate Phone' },
+    { src: '/items/phone/phone_slate_green.png', name: 'phone_slate_green.png', alt: 'Green Slate Phone' },
+    { src: '/items/phone/phone_slate_orange.png', name: 'phone_slate_orange.png', alt: 'Orange Slate Phone' },
+    { src: '/items/phone/phone_slate_pink.png', name: 'phone_slate_pink.png', alt: 'Pink Slate Phone' },
+    { src: '/items/phone/phone_slate_purple.png', name: 'phone_slate_purple.png', alt: 'Purple Slate Phone' },
+    { src: '/items/phone/phone_slate_red.png', name: 'phone_slate_red.png', alt: 'Red Slate Phone' },
+    { src: '/items/phone/phone_slate_yellow.png', name: 'phone_slate_yellow.png', alt: 'Yellow Slate Phone' },
+    { src: '/items/phone/phone_slate_white.png', name: 'phone_slate_white.png', alt: 'White Slate Phone' },
+    { src: '/items/phone/phone_slate_silver.png', name: 'phone_slate_silver.png', alt: 'Silver Slate Phone' },
+    { src: '/items/phone/phone_slate_graphite.png', name: 'phone_slate_graphite.png', alt: 'Graphite Slate Phone' },
+    { src: '/items/phone/phone_slate_titanium.png', name: 'phone_slate_titanium.png', alt: 'Titanium Slate Phone' },
+    { src: '/items/phone/phone_slate_gold.png', name: 'phone_slate_gold.png', alt: 'Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_rosegold.png', name: 'phone_slate_rosegold.png', alt: 'Rose Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_bronze.png', name: 'phone_slate_bronze.png', alt: 'Bronze Slate Phone' },
+    { src: '/items/phone/phone_slate_mocha.png', name: 'phone_slate_mocha.png', alt: 'Mocha Slate Phone' },
+    { src: '/items/phone/phone_slate_cream.png', name: 'phone_slate_cream.png', alt: 'Cream Slate Phone' },
+    { src: '/items/phone/phone_slate_burgundy.png', name: 'phone_slate_burgundy.png', alt: 'Burgundy Slate Phone' },
+    { src: '/items/phone/phone_slate_coral.png', name: 'phone_slate_coral.png', alt: 'Coral Slate Phone' },
+    { src: '/items/phone/phone_slate_peach.png', name: 'phone_slate_peach.png', alt: 'Peach Slate Phone' },
+    { src: '/items/phone/phone_slate_lime.png', name: 'phone_slate_lime.png', alt: 'Lime Slate Phone' },
+    { src: '/items/phone/phone_slate_mint.png', name: 'phone_slate_mint.png', alt: 'Mint Slate Phone' },
+    { src: '/items/phone/phone_slate_sage.png', name: 'phone_slate_sage.png', alt: 'Sage Slate Phone' },
+    { src: '/items/phone/phone_slate_forest.png', name: 'phone_slate_forest.png', alt: 'Forest Slate Phone' },
+    { src: '/items/phone/phone_slate_teal.png', name: 'phone_slate_teal.png', alt: 'Teal Slate Phone' },
+    { src: '/items/phone/phone_slate_cyan.png', name: 'phone_slate_cyan.png', alt: 'Cyan Slate Phone' },
+    { src: '/items/phone/phone_slate_skyblue.png', name: 'phone_slate_skyblue.png', alt: 'Sky Blue Slate Phone' },
+    { src: '/items/phone/phone_slate_navy.png', name: 'phone_slate_navy.png', alt: 'Navy Slate Phone' },
+    { src: '/items/phone/phone_slate_indigo.png', name: 'phone_slate_indigo.png', alt: 'Indigo Slate Phone' },
+    { src: '/items/phone/phone_slate_lavender.png', name: 'phone_slate_lavender.png', alt: 'Lavender Slate Phone' },
+    { src: '/items/phone/phone_slate_magenta.png', name: 'phone_slate_magenta.png', alt: 'Magenta Slate Phone' },
+    { src: '/items/phone/phone_slate_rose.png', name: 'phone_slate_rose.png', alt: 'Rose Slate Phone' },
+    { src: '/items/phone/phone_slate_jetblack.png', name: 'phone_slate_jetblack.png', alt: 'Jet Black Slate Phone' },
+    { src: '/items/phone/phone_slate_pearl.png', name: 'phone_slate_pearl.png', alt: 'Pearl Slate Phone' },
+    { src: '/items/phone/phone_slate_ruby.png', name: 'phone_slate_ruby.png', alt: 'Ruby Slate Phone' },
+    { src: '/items/phone/phone_slate_sapphire.png', name: 'phone_slate_sapphire.png', alt: 'Sapphire Slate Phone' },
+    { src: '/items/phone/phone_slate_blackgold.png', name: 'phone_slate_blackgold.png', alt: 'Black & Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_whitegold.png', name: 'phone_slate_whitegold.png', alt: 'White & Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_leather_brown.png', name: 'phone_slate_leather_brown.png', alt: 'Brown Leather Slate Phone' },
+    { src: '/items/phone/phone_slate_leather_black.png', name: 'phone_slate_leather_black.png', alt: 'Black Leather Slate Phone' },
+    { src: '/items/phone/phone_slate_leather_tan.png', name: 'phone_slate_leather_tan.png', alt: 'Tan Leather Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_black.png', name: 'phone_slate_fold_black.png', alt: 'Foldable Black Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_blue.png', name: 'phone_slate_fold_blue.png', alt: 'Foldable Blue Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_green.png', name: 'phone_slate_fold_green.png', alt: 'Foldable Green Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_orange.png', name: 'phone_slate_fold_orange.png', alt: 'Foldable Orange Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_pink.png', name: 'phone_slate_fold_pink.png', alt: 'Foldable Pink Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_purple.png', name: 'phone_slate_fold_purple.png', alt: 'Foldable Purple Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_red.png', name: 'phone_slate_fold_red.png', alt: 'Foldable Red Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_yellow.png', name: 'phone_slate_fold_yellow.png', alt: 'Foldable Yellow Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_white.png', name: 'phone_slate_fold_white.png', alt: 'Foldable White Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_silver.png', name: 'phone_slate_fold_silver.png', alt: 'Foldable Silver Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_graphite.png', name: 'phone_slate_fold_graphite.png', alt: 'Foldable Graphite Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_titanium.png', name: 'phone_slate_fold_titanium.png', alt: 'Foldable Titanium Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_gold.png', name: 'phone_slate_fold_gold.png', alt: 'Foldable Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_rosegold.png', name: 'phone_slate_fold_rosegold.png', alt: 'Foldable Rose Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_bronze.png', name: 'phone_slate_fold_bronze.png', alt: 'Foldable Bronze Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_mocha.png', name: 'phone_slate_fold_mocha.png', alt: 'Foldable Mocha Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_cream.png', name: 'phone_slate_fold_cream.png', alt: 'Foldable Cream Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_burgundy.png', name: 'phone_slate_fold_burgundy.png', alt: 'Foldable Burgundy Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_coral.png', name: 'phone_slate_fold_coral.png', alt: 'Foldable Coral Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_peach.png', name: 'phone_slate_fold_peach.png', alt: 'Foldable Peach Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_lime.png', name: 'phone_slate_fold_lime.png', alt: 'Foldable Lime Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_mint.png', name: 'phone_slate_fold_mint.png', alt: 'Foldable Mint Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_sage.png', name: 'phone_slate_fold_sage.png', alt: 'Foldable Sage Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_forest.png', name: 'phone_slate_fold_forest.png', alt: 'Foldable Forest Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_teal.png', name: 'phone_slate_fold_teal.png', alt: 'Foldable Teal Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_cyan.png', name: 'phone_slate_fold_cyan.png', alt: 'Foldable Cyan Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_skyblue.png', name: 'phone_slate_fold_skyblue.png', alt: 'Foldable Sky Blue Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_navy.png', name: 'phone_slate_fold_navy.png', alt: 'Foldable Navy Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_indigo.png', name: 'phone_slate_fold_indigo.png', alt: 'Foldable Indigo Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_lavender.png', name: 'phone_slate_fold_lavender.png', alt: 'Foldable Lavender Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_magenta.png', name: 'phone_slate_fold_magenta.png', alt: 'Foldable Magenta Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_rose.png', name: 'phone_slate_fold_rose.png', alt: 'Foldable Rose Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_jetblack.png', name: 'phone_slate_fold_jetblack.png', alt: 'Foldable Jet Black Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_pearl.png', name: 'phone_slate_fold_pearl.png', alt: 'Foldable Pearl Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_ruby.png', name: 'phone_slate_fold_ruby.png', alt: 'Foldable Ruby Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_sapphire.png', name: 'phone_slate_fold_sapphire.png', alt: 'Foldable Sapphire Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_blackgold.png', name: 'phone_slate_fold_blackgold.png', alt: 'Foldable Black & Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_whitegold.png', name: 'phone_slate_fold_whitegold.png', alt: 'Foldable White & Gold Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_leather_brown.png', name: 'phone_slate_fold_leather_brown.png', alt: 'Foldable Brown Leather Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_leather_black.png', name: 'phone_slate_fold_leather_black.png', alt: 'Foldable Black Leather Slate Phone' },
+    { src: '/items/phone/phone_slate_fold_leather_tan.png', name: 'phone_slate_fold_leather_tan.png', alt: 'Foldable Tan Leather Slate Phone' },
+    { src: '/items/phone/phone_case.png', name: 'phone_case.png', alt: 'Phone Case' },
     { src: '/items/phone/sim_card.png', name: 'sim_card.png', alt: 'SIM Card' },
   ]"
 />
 
-The files are named after the items, so ox_inventory picks them up automatically with no `image` field needed. `sim_card.png` is only needed if you turn on [unique phones](/resources/phone/unique-phones); see below.
+The files are named after the items, so ox_inventory picks them up automatically with no `image` field needed. Foldables are drawn standing half open, so the four kinds are easy to tell apart in a slot. `phone_case.png` goes with the [phone case item](#phone-cases), and `sim_card.png` is only needed if you turn on [unique phones](/resources/phone/unique-phones); see below.
 
 ## <span class="step-num">4</span> Add Your API Keys
 
@@ -209,10 +306,12 @@ Third-party keys live in `configs/server/apikeys.lua`, which is deliberately exc
 | Key | Purpose |
 |---|---|
 | `Giphy` | The Messages GIF picker. Free key from developers.giphy.com; left blank the picker shows a setup hint |
-| `FivemanageMedia` | **Required** for the Camera, Photos and Voice Memos apps. Photo, video, and voice-note uploads go through fivemanage.com. Use a Fivemanage token of type **Media**. Left blank, the uploader falls back to the legacy `sd_fivemanage_key` convar; with neither set, capture UI still opens but nothing uploads or saves |
+| `FivemanageMedia` | **Required** for the Camera, Photos and Voice Memos apps on the default provider. Photo, video, and voice-note uploads go through fivemanage.com. Use a Fivemanage token of type **Media**. Left blank, the uploader falls back to the legacy `sd_fivemanage_key` convar; with neither set, capture UI still opens but nothing uploads or saves |
+| `QboxCdn` | Only used when you switch the media provider to Qbox (see [below](#choosing-a-media-provider)). A token from the [Qbox Dashboard](https://dashboard.qbox.re) CDN. Left blank, the uploader falls back to the `sd_qbox_cdn_key` convar |
+| `FiveMeshCdn` | Only used when you switch the media provider to FiveMesh (see [below](#choosing-a-media-provider)). A Server API Key (`fm_server_...`) or a Developer API Key (`fm_live_...`) with `cdn:write` from [app.fivemesh.io](https://app.fivemesh.io). Left blank, the uploader falls back to the `sd_fivemesh_cdn_key` convar, set with `set` (never `setr` or `sets`) so the key stays on the server |
 
-::: warning The media apps need a Fivemanage key
-Camera photos and videos, Photos uploads, and Voice Memos all store their files on Fivemanage. Without a `FivemanageMedia` token, those apps open but captures never upload or save. Create a free token in the [Fivemanage](https://refer.fivemanage.com/samuel) dashboard: open the **Tokens** tab, click Create Token, and pick token type **Media**. The rest of the phone works fine without it.
+::: warning The media apps need a media key
+Camera photos and videos, Photos uploads, and Voice Memos all need somewhere to store their files. Without a key for whichever provider you are on, those apps open but captures never upload or save. On the default provider, create a free token in the [Fivemanage](https://refer.fivemanage.com/samuel) dashboard: open the **Tokens** tab, click Create Token, and pick token type **Media**. The rest of the phone works fine without it.
 :::
 
 <div align="center" style="margin: 2.5rem 0; padding: 2rem 1rem; border: 1px solid var(--vp-c-divider); border-radius: 14px;">
@@ -227,20 +326,78 @@ Photos, camera clips and voice memos upload to **[Fivemanage](https://refer.five
 
 </div>
 
-## <span class="step-num">5</span> Turn On Video Calls (TURN)
+### Choosing a media provider
 
-Video calls, Photogram Live and bodycams send their picture **directly between the two players**.
-That works out of the box when both are on the same network, which is why it usually looks fine
-while you test. Two players on **different home connections** need a relay server in the middle,
-called TURN.
+Uploads go to **Fivemanage** out of the box. If you already pay for a [Qbox Dashboard](https://dashboard.qbox.re) plan or use [FiveMesh](https://app.fivemesh.io), you can send them there instead. It is the same set of apps either way, only the destination changes.
 
-Skip this step and the failure is easy to mistake for a bug: the call connects, the timer runs, the
-audio works, each player sees their own camera perfectly, and the other person's half of the screen
-stays black.
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin: 1.25rem 0 1.5rem;">
+<a href="https://dashboard.qbox.re" target="_blank" rel="noreferrer" style="flex: 1 1 240px; display: flex; align-items: center; gap: 16px; padding: 14px 18px; border: 1px solid var(--vp-c-divider); border-radius: 14px; background: var(--vp-c-bg-soft); text-decoration: none; color: inherit;"><img src="/qbox-logo.png" alt="Qbox" style="height: 52px; width: auto; flex-shrink: 0;" /><span style="line-height: 1.45;"><strong style="color: var(--vp-c-text-1);">Qbox CDN</strong><br /><span style="font-size: 13px; color: var(--vp-c-text-2);">Part of the Qbox Dashboard. 2 GB free, paid tiers up to 120 GB.</span></span></a>
+<a href="https://app.fivemesh.io" target="_blank" rel="noreferrer" style="flex: 1 1 240px; display: flex; align-items: center; gap: 16px; padding: 14px 18px; border: 1px solid var(--vp-c-divider); border-radius: 14px; background: var(--vp-c-bg-soft); text-decoration: none; color: inherit;"><span style="display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: #111111; flex-shrink: 0;"><img src="/fivemesh-logo.svg" alt="FiveMesh" style="height: 30px; width: auto;" /></span><span style="line-height: 1.45;"><strong style="color: var(--vp-c-text-1);">FiveMesh CDN</strong><br /><span style="font-size: 13px; color: var(--vp-c-text-2);">Cloud infrastructure for FiveM servers. Supports direct uploads.</span></span></a>
+</div>
 
-One setup covers video calls, nearby-voice capture in camera clips, Photogram Live and bodycams.
+```lua
+-- configs/photos.lua
+Provider = 'fivemanage',   -- 'fivemanage' (default), 'qbox' or 'fivemesh'
+```
 
-### The easy way: Cloudflare (free)
+```lua
+-- configs/server/apikeys.lua
+FivemanageMedia = 'your-fivemanage-media-token',
+QboxCdn         = 'your-qbox-cdn-token',
+FiveMeshCdn     = 'your-fivemesh-api-key',
+```
+
+To get a Qbox token: sign in at [dashboard.qbox.re](https://dashboard.qbox.re) with Discord, open **CDN → API**, and generate one. The free tier includes 2 GB of storage; paid tiers go up to 120 GB. Uploaded files come back as `https://r2.qbox.re/...` URLs, and a single file may be up to 100 MB.
+
+To get a FiveMesh key: sign in at [app.fivemesh.io](https://app.fivemesh.io), enable CDN, and generate a Server API Key (`fm_server_...`) or a Developer API Key (`fm_live_...`) with the `cdn:write` permission. Uploads land in the folder set by `FiveMeshPath` in `configs/photos.lua`: `phone` by default, nested folders such as `phone/production` work, and an empty string uses the CDN root. If you restrict the key to certain CDN paths, include that folder.
+
+::: tip Only `'qbox'` and `'fivemesh'` switch it
+Anything other than `'qbox'` or `'fivemesh'`, including a typo, keeps uploads on Fivemanage, so your media never quietly moves somewhere you did not choose. Whichever provider is active, the server prints a startup warning naming it if its key is missing.
+:::
+
+Each key is only read by its own provider, so it is safe to leave all of them filled in while you try one out. Every app that uploads (Camera, Photos, Voice Memos, bodycams, Photogram and Weazel News) follows the same switch.
+
+#### Direct uploads (optional)
+
+By default every upload goes through your game server first, where `UploadLimits` in `configs/photos.lua` applies to every byte before anything reaches the CDN. Setting `AllowDirectUpload = true` in the same file lets supported uploads go straight from the player's phone to the CDN instead, which keeps large clips off the game network. It is off by default.
+
+- **FiveMesh:** each direct upload gets a short-lived link for a single file, with a size limit, allowed file types and its own folder, and the server checks the uploaded file before saving it. Supported uploads fall back to the server route if a direct upload fails.
+- **Fivemanage:** read the warning above `AllowDirectUpload` in `configs/photos.lua` before turning it on. A Fivemanage upload link can be used for any number of uploads of any size until it expires, so a modified client could fill your storage during that window.
+- **Qbox:** always uploads through your server, so the setting changes nothing.
+
+## <span class="step-num">5</span> Video Calls Across Networks (Optional TURN) {#_5-turn-on-video-calls-turn}
+
+::: tip This step is optional
+Video calls work without it. Skip it and most calls still connect. Set it up and the calls that
+cannot connect directly work too.
+:::
+
+Video calls send their picture **directly between the two players**. To find each other, both
+phones ask a public **STUN** server (Google's, free, built in) for their public address. STUN only
+introduces the two players and carries no video, so nobody pays for it. After that the picture
+goes straight from one player to the other.
+
+That direct connection works on most home connections, including two players on different
+networks. It fails when one of the two is on a network that blocks it, such as:
+
+- **carrier-grade NAT**, where an internet provider shares one public address between many customers
+- a **mobile hotspot**
+- a strict **uni, work or public** network
+
+For those players a **TURN** relay carries the picture instead. The phone always tries the direct
+route first and only falls back to the relay when that fails, so calls that can connect directly
+never touch it. lb-phone works the same way: STUN by default, Cloudflare TURN as an option.
+
+Without a relay, a call that cannot connect directly is easy to mistake for a bug: the call
+connects, the timer runs, the audio works (it goes through your voice resource), each player sees
+their own camera perfectly, and the other person's half of the screen stays black.
+
+The relay covers **video calls** and the **nearby-voice capture** that camera clips record. It does
+**not** touch Photogram Live, Vibez Live or bodycams: broadcasts are one-to-many and take their own
+[relay](./live-video) instead of TURN, and bodycams are rendered on the watching terminal and send no
+video at all.
+
+### The easy way: Cloudflare (free tier)
 
 ::: warning Needs sd-phone v0.9.10 or newer
 On **v0.9.9 and older**, video calls do not read the Cloudflare convars: they only accept a fixed
@@ -264,25 +421,46 @@ set sd_cf_turn_token_id  "paste-the-turn-token-id"
 set sd_cf_turn_api_token "paste-the-api-token"
 ```
 
-That's it. The free tier covers a normal roleplay server, and `configs/voice.lua` already has
-`Turn.Provider = 'cloudflare'` switched on.
+That's it. `configs/voice.lua` already has `Turn.Provider = 'cloudflare'` switched on.
+
+**What it costs.** The key lives on your own Cloudflare account, which gets **1,000 GB of relayed
+traffic free every month**. Past that Cloudflare charges $0.05 per GB
+([Cloudflare's pricing](https://developers.cloudflare.com/realtime/sfu/pricing/)). Only calls that
+actually go through the relay count, and only the data Cloudflare sends out to players. A relayed
+video call at full quality uses roughly 3 GB an hour, so the free allowance covers a few hundred
+hours of relayed calls a month. Calls that connect directly cost nothing.
 
 **You set these once and never touch them again.** The two values are a long-lived key, not a
-password that expires. The phone uses them to mint short-lived relay credentials automatically,
-re-minting shortly before each one lapses, which is roughly one request a day for the whole server.
+password that expires. The phone uses them to give each player a short-lived relay login of their
+own the first time they need one. It renews the login shortly before it lapses and revokes it when
+the player disconnects, so a login copied out of the game stops working once its owner leaves.
 Nothing to rotate, nothing to renew.
 
 ::: tip How do I know it worked?
-While no relay is configured, sd-phone prints a reminder in your server console at boot. Once the
-convars are set, that line disappears. To test properly you need two players on **different**
-internet connections, not two clients on one PC.
+While no relay is configured, sd-phone prints a reminder in your server console at boot. It is
+only a reminder and switches nothing off. Once the convars are set, that line disappears. If you
+are happy running without a relay, silence it with `WarnAboutTurn = false` in `configs/phone.lua`.
+To test the relay you need two players on **different** internet connections, not two clients on
+one PC, and at least one of them on a network that blocks direct connections. Two ordinary home
+connections usually connect directly and never touch the relay.
 :::
 
 ### The alternative: your own TURN server
 
-If you already run [coturn](https://github.com/coturn/coturn), or use a provider that gives you a
-**fixed** username and password such as [Metered](https://www.metered.ca/stun-turn), use these
-instead. They can also sit alongside the Cloudflare pair as an extra relay:
+Running [coturn](https://github.com/coturn/coturn)? Give it a `static-auth-secret` and sd-phone issues
+every player a login of their own that expires, so nothing worth copying sits in the game. A relay
+on a server you already rent costs nothing beyond that server's bandwidth. It can also sit
+alongside the Cloudflare pair as an extra relay. It covers **video calls only**: the nearby-voice
+capture in camera clips uses just the Cloudflare pair.
+
+```cfg
+set sd_phone_turn_url    "turn:turn.example.com:3478"
+set sd_phone_turn_secret "the static-auth-secret from turnserver.conf"
+```
+
+A provider that only gives you a **fixed** username and password, such as
+[Metered](https://www.metered.ca/stun-turn), uses this pair instead. It is one login shared by every
+player, which anyone can copy out of the game, so the server warns about it at boot:
 
 ```cfg
 set sd_phone_turn_url        "turn:turn.example.com:3478"
@@ -348,6 +526,89 @@ Note the comma added after `server = { ... }` once a field follows it. Repeat fo
 
 `buttons` is an ox_inventory feature; one_inventory lets a resource register the entry itself instead, which is why it needs no edit. Leaving the entry in place on a server that later switches away from tray mode is harmless, since [`openSimTray`](/resources/phone/exports-client#opensimtray) is a no-op outside it.
 
+### Phone store
+
+From 1.1.2 the case stores' clerks also sell the phones themselves, so a server has somewhere to buy every phone item without a shop script of its own. Each clerk carries two options: **Buy a Phone** and **Customise Your Phone & Case**. Without a target resource the phone store opens with <kbd>G</kbd> (the case studio stays on <kbd>E</kbd>).
+
+The store lists every phone item in `configs/phone.lua` `Items`, sorted into Classic, Slate, Foldable and Foldable Slate, each with its inventory picture and price. A bought phone is the plain item in the player's pockets, the same as one given by any other script.
+
+Everything is set in `configs/phonestore.lua`:
+
+```lua
+return {
+    Enabled = true,                  -- false: the clerks only sell cases
+    Accounts = { 'bank', 'cash' },   -- what a phone can be paid from; the first is picked when the store opens
+    Prices = {                       -- by kind; a kind left out is not sold
+        classic   = 750,
+        slate     = 900,
+        fold      = 1500,
+        slatefold = 1700,
+    },
+    Items = {                        -- a price of its own for single items; false: not sold
+        phone_blackgold = 1500,
+        phone_whitegold = 1500,
+    },
+}
+```
+
+The stores themselves are the case stores (`Stores` in `configs/cases.lua`): the two Digital Dens and, from 1.1.2, the LifeInvader office's front doors. Their blip reads "Phone Store & Cases" (`Blip.label`), or `Blip.casesLabel` when the phone store is switched off. With `Cases.Enabled = false` there are no stores, so there is no phone store either.
+
+The item pictures are sd-phone's own `images/` folder, which the resource now serves to its page, so nothing has to be copied for the store to show them.
+
+To open the store from another script while the player stands at one, call `exports['sd-phone']:openPhoneStore()` on the client; `exports['sd-phone']:closePhoneStore()` closes it. The server refuses a purchase made away from every store.
+
+### Phone cases
+
+Players design and buy phone cases at case stores in the world: a clerk outside two Digital Den shops by default (`Stores` in `configs/cases.lua`, with the price list and blip). Talking to the clerk opens a 3D customiser for the phone the player is holding: case colour, pattern, accessory, charm, and up to six stickers that can be placed, sized and turned anywhere on the back. Set `Enabled = false` in that file to switch cases off altogether.
+
+A bought case is a `phone_case` item with the design stored on it, so it can be given, traded or sold like anything else. It belongs to the phone it is fitted to: each phone a player carries keeps its own case, and the case a phone had comes back as an item when another goes on.
+
+Add the item. On **ox_inventory**, in `data/items.lua`:
+
+```lua
+['phone_case'] = {
+    label = 'Phone Case',
+    weight = 40,
+    stack = false,   -- every case carries its own design
+    close = true,
+    consume = 0,     -- required: sd-phone takes the item itself when the case goes on
+    description = 'A phone case. Use it to put it on your phone.',
+    server = { export = 'sd-phone.usePhone_case' },
+    buttons = {
+        { label = 'Put On a Phone', action = function(slot) exports['sd-phone']:fitPhoneCase(slot) end },
+    },
+},
+```
+
+and give each phone item a button for its own case, next to the SIM Tray one if you have it:
+
+```lua
+buttons = {
+    { label = 'Phone Case', action = function(slot) exports['sd-phone']:openPhoneCaseMenu(slot) end },
+},
+```
+
+Right-clicking a case then offers **Put On a Phone** (a list when the player carries several phones), and right-clicking a phone offers **Phone Case**: take off the one it has, or fit one from the pockets.
+
+On **qb-core / qbx_core**, in `shared/items.lua`:
+
+```lua
+phone_case = { name = 'phone_case', label = 'Phone Case', weight = 40, type = 'item', image = 'phone_case.png', unique = true, useable = true, shouldClose = true, description = 'A phone case. Use it to put it on your phone.' },
+```
+
+Inventories without buttons on their items get the same lists from the `/phonecase` command (`Command` in `configs/cases.lua`). Using the case item works everywhere: with one phone it goes straight on, with several the player picks. A case can also be taken off in Settings, Phone Case, on the phone itself.
+
+The case models, the store's studio room and the stickers are streamed by [sd-phone-props](https://github.com/Samuels-Development/sd-phone-props), so keep it up to date alongside sd-phone.
+
+To hand a player a ready-made case from another script, give the item with the design as its data:
+
+```lua
+exports.ox_inventory:AddItem(source, 'phone_case', 1, {
+    case = { style = 'leather', color = 4, charm = 'heart', charmColor = 17 },
+    description = 'Leather case, heart charm',
+})
+```
+
 ### SIM card item (optional)
 
 Only needed if you turn on [unique phones](/resources/phone/unique-phones) in `configs/uniqueandsim.lua` (off by default), where phone numbers live on SIM items instead of characters. Not needed in the `BuiltInNumbers` variant, where phones mint their own numbers. Copy `sim_card.png` from sd-phone's `images/` folder into `ox_inventory/web/images/` like the phone icons, then add the item:
@@ -383,13 +644,17 @@ That's the whole integration. Sell or spawn `sim_card` anywhere you like — an 
 | Convar | Default | Purpose |
 |---|---|---|
 | `sd_fivemanage_key` | empty | Legacy location for the Fivemanage media token; prefer `configs/server/apikeys.lua` |
+| `sd_qbox_cdn_key` | empty | The Qbox CDN token, when `Provider = 'qbox'`; prefer `configs/server/apikeys.lua` |
 | `sd_phone_lbcompat` | `true` | The [lb-phone compatibility layer](./lb-phone-compatibility); set `false` to disable |
-| `sd_cf_turn_token_id`<br>`sd_cf_turn_api_token` | empty | Cloudflare TURN, used by **every** WebRTC feature: video calls, nearby-voice capture, Photogram Live and bodycams. See [step 5](#_5-turn-on-video-calls-turn) |
-| `sd_phone_turn_url`<br>`sd_phone_turn_username`<br>`sd_phone_turn_credential` | empty | A fixed TURN server of your own (coturn, Metered), used in addition to the above |
+| `sd_cf_turn_token_id`<br>`sd_cf_turn_api_token` | empty | Optional Cloudflare TURN relay for players who cannot connect directly, used by the WebRTC features: video calls and nearby-voice capture in camera clips. Live broadcasts and bodycams do not use it. See [step 5](#_5-turn-on-video-calls-turn) |
+| `sd_phone_turn_url`<br>`sd_phone_turn_secret` | empty | Optional. Your own coturn server, with its `static-auth-secret`: every player gets their own expiring login. Video calls only. Used in addition to the above |
+| `sd_phone_turn_url`<br>`sd_phone_turn_username`<br>`sd_phone_turn_credential` | empty | Optional. A TURN server with one fixed login (Metered), used in addition to the above. Video calls only. Shared by every player, so the server warns about it |
 
-Both are optional, and either one alone is enough. With neither, the phone falls back to public
-STUN: recordings still capture the player's own microphone, and video and nearby voices work only
-between players who can reach each other directly, which in practice means the same network.
+All of these are optional. With none of them set, the phone uses public STUN only. Most video calls
+and nearby voices still connect directly, including between different home connections, and
+recordings always capture the player's own microphone. Players on networks that block direct
+connections (carrier-grade NAT, hotspots, strict networks) get a black picture in video calls and
+miss nearby voices in camera clips. A relay fixes that.
 
 ## Migrating from lb-phone
 

@@ -17,8 +17,10 @@ Apps written for lb-phone are fully compatible. The registration exports, the in
 
 Call `addCustomApp` from your resource's client script once sd-phone is running.
 
-::: warning Start your resource after sd-phone
-Ensure your app resource **after** sd-phone in `server.cfg` (place its `ensure` line below sd-phone's). The `addCustomApp` export only exists once sd-phone has started, so a resource that starts before the phone can fail to register until it is restarted. Starting after sd-phone avoids this entirely.
+::: tip Register on `sd-phone:ready`
+sd-phone fires the client event `sd-phone:ready` once it is up, at its start and at every restart
+(sd-phone 1.0.8 and newer). Register on it, and once at your own start in case the phone was already
+running, as below. Start order in `server.cfg` then does not matter.
 :::
 
 **Syntax**
@@ -66,7 +68,7 @@ time. See [Supporting both phones](#supporting-both-phones).
 | `ok` | `boolean` | Whether the app was registered |
 | `err` | `string?` | Reason when `ok` is false |
 
-Registrations live in sd-phone's memory, so register once the phone is started and again whenever it restarts:
+Registrations live in sd-phone's memory, so register whenever the phone is ready:
 
 ```lua
 local function register()
@@ -83,16 +85,12 @@ local function register()
     if not ok then print('registration failed:', err) end
 end
 
-CreateThread(function()
-    while GetResourceState('sd-phone') ~= 'started' do Wait(500) end
-    Wait(1000)
-    register()
-end)
+-- sd-phone fires this at its start and at every restart.
+AddEventHandler('sd-phone:ready', register)
 
-AddEventHandler('onResourceStart', function(resource)
-    if resource ~= 'sd-phone' then return end
-    Wait(1000)
-    register()
+-- Once now, in case sd-phone was already running when your resource started.
+CreateThread(function()
+    if GetResourceState('sd-phone') == 'started' then pcall(register) end
 end)
 ```
 
@@ -182,31 +180,86 @@ prefer `requires` for anything new.
 
 ## The app webpage
 
-Whitelist your UI files in `fxmanifest.lua` and declare a `ui_page`:
+List your page and everything it loads under `files` in `fxmanifest.lua`, and nothing else:
 
 ```lua
 files { 'ui/**/*' }
-ui_page 'ui/index.html'
 ```
 
-Two rules apply to every app page:
+`ui = GetCurrentResourceName() .. '/ui/index.html'` in the registration points the phone at it. The
+phone loads it from `https://cfx-nui-<resource>/ui/index.html`, and `fetchNui` from that page reaches
+your resource's own `RegisterNUICallback` handlers.
 
-**Keep the body hidden and transparent by default.** FiveM renders every resource's `ui_page` as a fullscreen overlay in the game at all times. Your stylesheet must set `visibility: hidden` on `html, body` so that overlay never paints over the game, and the body background must stay transparent: a background color on `html` or `body` is painted onto the page canvas even while the element is hidden, which floods the whole game screen with that color. Put your background color on a wrapper element instead (the templates use the `#root` / `#app` mount node). The phone reveals the body when it loads your page inside the app frame; your dev-mode branch reveals it in a plain browser.
+::: warning Do not add a `ui_page`
+FiveM treats `ui_page` as your resource's **own** NUI overlay, mounted on top of the game at all
+times. The phone does not need it, and a page with a background would cover the player's whole
+screen with the phone closed and nothing to dismiss.
+:::
+
+Load the SDK first thing in `<head>`:
+
+```html
+<script src="https://cfx-nui-sd-phone/web/build/sdphone-sdk.js"></script>
+```
+
+Every global in [the injected API](#the-injected-api) then exists from the first line of your own
+code. Call them whenever you like: a call made before the phone has attached to your page waits, and
+runs as soon as it has, in order. Wait for `sdphone.ready` only when you need something the phone
+brings with it, such as your app's registered name or its settings:
+
+```js
+fetchNui('getDashboard').then(render);   // fine straight away
+
+sdphone.ready.then(() => {
+    document.title = appName;
+});
+```
+
+The script tag needs sd-phone 1.0.8 or newer. An older phone serves its older SDK at that address,
+which has no `sdphone`; check for it if your app should say so rather than stay blank:
+
+```js
+if (!window.sdphone) console.error('This app needs sd-phone 1.0.8 or newer.');
+```
+
+### Looking like the phone
+
+The phone sets its own colours and font on your page as CSS variables, on `<html>`, and keeps them in
+step when the player changes theme, accent or custom palette. Build your stylesheet on them and the
+app looks native in every theme without a line of theme code:
+
+| Variable | What it is |
+|---|---|
+| `--phone-background` | The screen behind everything |
+| `--phone-surface` | Cards and grouped lists |
+| `--phone-elevated` | Fields and anything raised above a card |
+| `--phone-control` | Switches, segmented controls |
+| `--phone-text` | Text |
+| `--phone-text-secondary` | Labels, hints, anything quieter |
+| `--phone-separator` | Hairlines between rows |
+| `--phone-accent` | The player's accent colour |
+| `--phone-on-accent` | Text on the accent colour |
+| `--phone-destructive` | Delete, remove, leave |
+| `--phone-font` | The phone's font stack. The phone loads Inter into your page for you |
 
 ```css
-html, body {
-    visibility: hidden;
-    background: transparent;
+body {
+    background: var(--phone-background);
+    color: var(--phone-text);
+    font-family: var(--phone-font);
 }
 ```
 
-**Render only after `componentsLoaded`.** In game, the phone injects the API globals into your page and then posts the string `componentsLoaded` to your window. The injection happens *after* your page has loaded, so none of the globals exist while your own scripts are parsing. Touching one at that point throws `ReferenceError`.
+`<body>` also carries `data-theme` (`light` or `dark`) for anything the variables do not cover.
 
-Wait on both signals the phone gives. The posted string fires once, so a page that attaches its listener late never hears it; the `componentsLoaded` flag covers that case because a poll can re-read it. Racing the two is the only form that is correct whether the phone is fast or slow:
+### Pages that do not load the SDK
+
+Apps written before sd-phone 1.0.8, and lb-phone apps, keep working unchanged. The phone injects the
+SDK into every app page *after* the page has loaded, then posts the string `componentsLoaded` to it.
+Such a page cannot touch a global while its own scripts are parsing, and waits on both signals the
+phone gives, since the posted string fires once and a listener attached late never hears it:
 
 ```js
-const devMode = !window.invokeNative;
-
 function whenReady() {
     return new Promise((resolve) => {
         if (window.componentsLoaded) return resolve();
@@ -221,17 +274,13 @@ function whenReady() {
     });
 }
 
-if (devMode) {
-    document.body.style.visibility = 'visible';
-    render();
-} else {
-    whenReady().then(render);
-}
+whenReady().then(render);
 ```
 
-A listener on its own is the common mistake, and it fails intermittently: it works on a slow phone and breaks on a fast one, which makes it painful to reproduce. Registering DOM event handlers at parse time is fine, because they only reach for the globals once something is clicked.
-
-`window.invokeNative` only exists inside FiveM, which makes it the dev-mode detector: in a plain browser the app renders immediately with mocked data.
+A page that is also its resource's `ui_page` must keep `html, body` hidden and transparent by default
+(`visibility: hidden; background: transparent`), because FiveM draws it over the game; the phone
+reveals the body inside the app frame. Loading the SDK in `<head>` and dropping `ui_page` removes
+both rules.
 
 ## The injected API
 
@@ -260,7 +309,8 @@ After the handshake these globals exist on your page's `window`. Both capitaliza
 | `createCall({ number })` | Opens the phone dialer |
 | `formatPhoneNumber(value)` | Formats a number the way the phone does |
 | `components.*` | lb-phone's own component vocabulary, for apps ported straight across: `setPopUp`, `setContextMenu`, `setGallery`, `setColorPicker`, `setContactSelector`, `setContactModal`, `setEmojiPickerVisible`, `setGifPickerVisible`, `setMusicSelector`, `setShareComponent`, `setFullscreenImage`, `setHomeIndicatorVisible`, `GameMap`, plus `uploadMedia`, `saveToGallery` and `createGameRender`. These are **not** camelCase aliases of the globals above — `components.setGallery` is what the global `SelectGallery` wraps |
-| `appName`<br>`resourceName`<br>`appIdentifier` | Your app's registered name, owning resource, and identifier |
+| `appName`<br>`resourceName`<br>`appIdentifier` | Your app's registered name, owning resource, and identifier. Set when the phone attaches |
+| `sdphone` | `ready`, a Promise that resolves once the phone has attached to your page, and `version`. From sd-phone 1.0.8 |
 
 Types for the whole surface ship with the phone at `web/build/sdphone-sdk.d.ts`. Copy it next to your app source for autocomplete and type checking; it carries the same version as the API it describes, so it cannot drift from the phone you are running.
 
@@ -666,21 +716,21 @@ gate behind the lock.
 
 ## Development workflow
 
-Point the app at a live dev server for hot reload: set `ui_page 'http://localhost:5173'` in your manifest (the templates read `ui_page` back to build the `ui` field), restart your resource, and the phone loads the dev server inside the app frame. Swap back to the built page for production.
+Work on the page in a browser: start your dev server (`npm run dev` in the Vite templates) and open
+it. The SDK script cannot load outside the game, so the
+[templates](https://github.com/Samuels-Development/sd-phone-app-templates) carry
+`sdphone-standin.js`, which plays the phone there. Popups and menus become the browser's own
+dialogs, notifications go to the console, settings and the `--phone-*` colours follow your system's
+light or dark mode, and `fetchNui` answers from `window.sdphoneMocks`. Inside the phone it does
+nothing.
 
-::: warning `ui_page` also renders your page over the game
-FiveM treats `ui_page` as your resource's **own** NUI overlay, mounted on top of the game at all
-times. The phone does not need it: listing the page in `files{}` is what serves it over
-`https://cfx-nui-<resource>/...`, which is all the `ui` field resolves to.
+To check the app in game, build it (`npx vite build --watch` keeps the build current) and restart
+your resource after a change.
 
-A page with a transparent background hides this. One with a solid full-height background covers the
-player's whole screen, with the phone closed and nothing to dismiss. If you keep `ui_page` for the
-hot-reload convenience above, either keep the page transparent or drop the field and pass the path
-to `addCustomApp` as a literal:
-
-```lua
-ui = GetCurrentResourceName() .. '/ui/index.html',
-```
+::: warning The phone cannot attach to a dev server
+A page served from `http://localhost:5173` is another origin than the phone, which can then neither
+hand it the app's identity nor answer its calls. Pointing `ui` at a dev server shows the page with
+every SDK call waiting forever. Use the browser for live reload, and the built page in game.
 :::
 
 ## Supporting both phones
