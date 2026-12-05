@@ -45,14 +45,14 @@ When renting at a bunker, players pick a paint colour and can customise the scoo
 | **Bell** | Black, Electronic | `$1` |
 | **Decal** | Racing stripes, Race number, Custom name | `$1` |
 
-Three one-tap presets are included: **Commuter**, **Night Rider**, and **Courier**. Labels and fees are set in `configs/extras.json` - see [Rental Customisation](./configuration#rental-customisation).
+Underglow and trim are picked from colour swatches, the same way as the paint. Labels and fees are set in `configs/extras.json` - see [Rental Customisation](./configuration#rental-customisation).
 
 ## Riding
 
 - Riders use a custom **standing** animation set
 - Press **`E`** (rebindable) to ring the bell. Nearby players hear it
 - Idle scooters are **locked** (`LockIdle`), so they can only be ridden through the app
-- With `qbx_vehiclekeys` running, the renter is handed the keys for the ride
+- The renter is handed the keys for the ride through your key script (see [Supported Vehicle Keys](./installation#supported-vehicle-keys))
 
 ## Ending a Ride
 

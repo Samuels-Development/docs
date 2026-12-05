@@ -15,6 +15,35 @@ The SCOOT rental app registers itself automatically with whichever phone is runn
 The phone app is how players rent and end rides. Bunkers, charging stations, the fleet, and the admin panel all work without a phone, but players will have no way to start a rental.
 :::
 
+## Supported Vehicle Keys
+
+When a ride starts the renter is handed the keys to their scooter, and they are taken back when it ends. The key script is detected automatically.
+
+| Key Script | Status |
+|---|---|
+| `qbx_vehiclekeys` | Supported |
+| `qb-vehiclekeys` | Supported |
+| `qs-vehiclekeys` | Supported |
+| `vehicles_keys` (Jaksam) | Supported |
+| `MrNewbVehicleKeys` | Supported |
+| `Renewed-Vehiclekeys` | Supported |
+| `p_vehiclekeys` | Supported |
+| `mk_vehiclekeys` | Supported |
+| `wasabi_carlock` | Supported |
+| `ak47_vehiclekeys` / `ak47_qb_vehiclekeys` | Supported |
+| `0r-vehiclekeys` | Supported |
+| `fivecode_carkeys` | Supported |
+| `cd_garage` | Supported |
+| `okokGarage` | Supported |
+| `t1ger_keys` | Supported |
+| `mVehicle` | Supported - keys clear when the scooter is deleted |
+| `tgiann-hotwire` | Supported - keys are given but not taken back |
+| `brutal_keys` | Supported - a temporary key that lasts the maximum ride length |
+
+::: tip
+Running more than one key script, or want to turn keys off? Set `VehicleKeys` in `configs/config.lua` to the resource name you want, or `'none'`. See [Configuration](./configuration#general).
+:::
+
 ## Dependencies
 
 Ensure the following dependencies are installed and running on your server before starting:
@@ -26,7 +55,7 @@ Ensure the following dependencies are installed and running on your server befor
 | **oxmysql** | Yes | |
 | **Phone** | Yes | `sd-phone` / `lb-phone` |
 | **Target System** | Optional | `ox_target` for the charger screen - falls back to a text prompt without it |
-| **Vehicle Keys** | Optional | `qbx_vehiclekeys` - renters are handed the keys when present |
+| **Vehicle Keys** | Optional | Any of the supported key scripts listed below - renters are handed the keys for the ride |
 
 ::: tip
 Framework, phone, target system, and vehicle keys are all automatically detected - no configuration needed. Every database table is created automatically on first start.

@@ -5,6 +5,7 @@
 local config = {
     Locale = 'en', -- lib.locale loads locales/<Locale>.json, falling back to en per-key
     Debug = true, -- log.debug lines in the console; leave off in production
+    VehicleKeys = 'auto', -- key script renters get keys from: 'auto' detects it, 'none' hands out no keys, or a resource name to force one (list in bridge/server/keys.lua)
 
     Admin = require 'configs.shared.admin', -- command, permission group, placement + map tuning
     Bunkers = require 'configs.shared.bunkers', -- prop model, streaming + rise animation, first-boot seed

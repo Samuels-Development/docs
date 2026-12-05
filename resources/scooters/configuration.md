@@ -22,6 +22,7 @@ Values marked **Live** in the tables below can also be changed from the **Settin
 local config = {
     Locale = 'en', -- lib.locale loads locales/<Locale>.json, falling back to en per-key
     Debug = true, -- log.debug lines in the console; leave off in production
+    VehicleKeys = 'auto', -- key script renters get keys from: 'auto' detects it, 'none' hands out no keys, or a resource name to force one
     -- ...
 }
 ```
@@ -30,6 +31,7 @@ local config = {
 |---|---|---|
 | `Locale` | `'en'` | The locale file loaded from `locales/`. Missing keys fall back to English |
 | `Debug` | `true` | Prints debug lines to the server and client console. Set to `false` on a live server |
+| `VehicleKeys` | `'auto'` | Which key script hands renters their keys. `'auto'` detects it, `'none'` gives no keys, or set a resource name (e.g. `'qs-vehiclekeys'`) to force one when several are running. See [Supported Vehicle Keys](./installation#supported-vehicle-keys) |
 
 To add a language, copy `locales/en.json` to `locales/<code>.json`, translate it, and set `Locale` to that code.
 
@@ -434,7 +436,7 @@ Players can customise the scooter they rent from a bunker. Each option carries a
 ]
 ```
 
-The file also holds `defaults` (the options pre-selected for a new rental) and `presets` - one-tap looks such as **Commuter**, **Night Rider**, and **Courier**.
+The file also holds `defaults`, the options pre-selected for a new rental.
 
 ::: warning
 You can change an option's `label` and `fee` freely. Don't rename an `id` or add new options - each one maps to a streamed model on the scooter.
