@@ -428,7 +428,8 @@ traffic free every month**. Past that Cloudflare charges $0.05 per GB
 ([Cloudflare's pricing](https://developers.cloudflare.com/realtime/sfu/pricing/)). Only calls that
 actually go through the relay count, and only the data Cloudflare sends out to players. A relayed
 video call at full quality uses roughly 3 GB an hour, so the free allowance covers a few hundred
-hours of relayed calls a month. Calls that connect directly cost nothing.
+hours of relayed calls a month. Calls that connect directly cost nothing, and the
+[cap](#cap-the-cost) below stops the relay before it ever goes past the free allowance.
 
 **You set these once and never touch them again.** The two values are a long-lived key, not a
 password that expires. The phone uses them to give each player a short-lived relay login of their
@@ -444,6 +445,42 @@ To test the relay you need two players on **different** internet connections, no
 one PC, and at least one of them on a network that blocks direct connections. Two ordinary home
 connections usually connect directly and never touch the relay.
 :::
+
+### Cap the cost (recommended) {#cap-the-cost}
+
+Cloudflare has no setting that stops TURN at the free 1,000 GB, so the phone does it for you. Every
+5 minutes it reads how much your account relayed over the last 31 days. At the cap it stops
+relaying and revokes every relay login already handed out, which stops Cloudflare billing straight
+away. Players then connect directly only, the same as running without TURN, until older usage
+drops out of the 31-day window and relaying turns back on by itself.
+
+It needs two more values from Cloudflare:
+
+1. Your **account ID**: the long string in the dashboard's address bar, straight after
+   `dash.cloudflare.com/`.
+2. An **API token** that can read your usage: open **My Profile → API Tokens → Create Token →
+   Create Custom Token**, add the permission **Account → Account Analytics → Read**, choose your
+   account under **Account Resources**, and create it. Copy the token; it is only shown once.
+
+```cfg
+set sd_cf_account_id      "paste-the-account-id"
+set sd_cf_analytics_token "paste-the-analytics-token"
+```
+
+The cap is `Turn.MonthlyCapGB` in `configs/voice.lua`: **990 GB** by default, which leaves room
+under the free 1,000 GB for the few minutes between checks. Set it lower if you like, or `0` to
+turn it off.
+
+- With the cap working, the server console prints `TURN cap on: … GB of 990 GB used in the last 31
+  days` shortly after start. Run `sdphone:turn` in the server console to check the usage any time.
+- It counts the **last 31 days** rather than the calendar month, so every Cloudflare billing month
+  stays under the cap whatever day yours starts on.
+- If the usage cannot be read (a wrong token or account ID, or no reading for 30 minutes), the
+  phone stops relaying rather than relay blind, and the console says why.
+- Without the two values the cap is not active: TURN works as before, and the server warns about it
+  at boot.
+- It counts every TURN key on the account. If the same account also uses Cloudflare's Realtime SFU
+  for something else, that shares the 1,000 GB and is not counted here.
 
 ### The alternative: your own TURN server
 
@@ -647,6 +684,7 @@ That's the whole integration. Sell or spawn `sim_card` anywhere you like — an 
 | `sd_qbox_cdn_key` | empty | The Qbox CDN token, when `Provider = 'qbox'`; prefer `configs/server/apikeys.lua` |
 | `sd_phone_lbcompat` | `true` | The [lb-phone compatibility layer](./lb-phone-compatibility); set `false` to disable |
 | `sd_cf_turn_token_id`<br>`sd_cf_turn_api_token` | empty | Optional Cloudflare TURN relay for players who cannot connect directly, used by the WebRTC features: video calls and nearby-voice capture in camera clips. Live broadcasts and bodycams do not use it. See [step 5](#_5-turn-on-video-calls-turn) |
+| `sd_cf_account_id`<br>`sd_cf_analytics_token` | empty | Optional. Your Cloudflare account ID and an API token with **Account Analytics: Read**, so the phone can [cap TURN usage](#cap-the-cost) under the free allowance. Without them the cap is not active |
 | `sd_phone_turn_url`<br>`sd_phone_turn_secret` | empty | Optional. Your own coturn server, with its `static-auth-secret`: every player gets their own expiring login. Video calls only. Used in addition to the above |
 | `sd_phone_turn_url`<br>`sd_phone_turn_username`<br>`sd_phone_turn_credential` | empty | Optional. A TURN server with one fixed login (Metered), used in addition to the above. Video calls only. Shared by every player, so the server warns about it |
 
