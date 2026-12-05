@@ -101,7 +101,11 @@ Without the edit ace an admin can open the panel but change nothing. The command
 
 ## <span class="step-num">5</span> Add Items
 
-`sd-housing` adds one item of its own, the police battering ram. Add it to `ox_inventory/data/items.lua`:
+`sd-housing` adds three items of its own: the police battering ram and the realtor's two tablets.
+
+### The Battering Ram
+
+Add it to `ox_inventory/data/items.lua`:
 
 ```lua
 ['battering_ram'] = {
@@ -113,6 +117,75 @@ Without the edit ace an admin can open the panel but change nothing. The command
     client = { image = 'battering_ram.png', export = 'sd-housing.useRam' },
 },
 ```
+
+### The Realtor Tablets
+
+Realtors open their agent page with a tablet item: `realtor_tablet` (Dynasty green metal) or `realtor_tablet_folio` (in a leather folio). Anyone else who uses one gets the listings, every home for sale with its sheet and floor plan, unless `Items.Who = 'realtors'`. See [The Tablet](./realtor#the-tablet). The same entries are in sd-housing's `install/` folder.
+
+::: code-group
+
+```lua [ox_inventory]
+-- ox_inventory/data/items.lua, inside its return { }
+['realtor_tablet'] = {
+    label = 'Realtor tablet',
+    weight = 650,
+    stack = false,
+    close = true,
+    consume = 0,
+    description = 'A Dynasty 8 tablet: every home for sale, its sheet and floor plan.',
+    client = { image = 'realtor_tablet.png' },
+    server = { export = 'sd-housing.useRealtor_tablet' },
+},
+['realtor_tablet_folio'] = {
+    label = 'Realtor tablet (folio)',
+    weight = 800,
+    stack = false,
+    close = true,
+    consume = 0,
+    description = 'A Dynasty 8 tablet in a leather folio: every home for sale, its sheet and floor plan.',
+    client = { image = 'realtor_tablet_folio.png' },
+    server = { export = 'sd-housing.useRealtor_tablet_folio' },
+},
+```
+
+```lua [qb-core]
+-- qb-core/shared/items.lua, inside QBShared.Items = { }
+['realtor_tablet'] = {
+    name = 'realtor_tablet', label = 'Realtor tablet', weight = 650, type = 'item', image = 'realtor_tablet.png',
+    unique = true, useable = true, shouldClose = true,
+    description = 'A Dynasty 8 tablet: every home for sale, its sheet and floor plan.',
+},
+['realtor_tablet_folio'] = {
+    name = 'realtor_tablet_folio', label = 'Realtor tablet (folio)', weight = 800, type = 'item', image = 'realtor_tablet_folio.png',
+    unique = true, useable = true, shouldClose = true,
+    description = 'A Dynasty 8 tablet in a leather folio: every home for sale, its sheet and floor plan.',
+},
+```
+
+```sql [ESX]
+INSERT IGNORE INTO `items` (`name`, `label`, `weight`, `rare`, `can_remove`) VALUES
+    ('realtor_tablet', 'Realtor tablet', 1, 0, 1),
+    ('realtor_tablet_folio', 'Realtor tablet (folio)', 1, 0, 1);
+```
+
+:::
+
+Use the ox_inventory entries on Qbox, and on qb-core or ESX when ox_inventory runs. Keep `consume = 0` and the `server.export` lines as they are: sd-housing checks every use on the server. Restart ox_inventory after adding them, or the server on qb-core and ESX. With ox_inventory, sd-housing warns in the console at start when an item is missing.
+
+Copy the two pictures from sd-housing's `install/images/` folder into your inventory's image folder (`ox_inventory/web/images/`, `qb-inventory/html/images/`, and so on), or download them below.
+
+<ItemImageGrid
+  title="Realtor Tablet Images"
+  zipName="sd-housing-images"
+  :images="[
+    { src: '/items/housing/realtor_tablet.png', name: 'realtor_tablet.png', alt: 'Realtor Tablet' },
+    { src: '/items/housing/realtor_tablet_folio.png', name: 'realtor_tablet_folio.png', alt: 'Realtor Tablet (Folio)' },
+  ]"
+/>
+
+Not using the tablets? Set `Items.Enabled = false` in `configs/shared/realtor.lua`. Realtors then open their page through the [exports](./developers#client-exports), or the `/realtor` command with `Command.Enabled = true`.
+
+### Items You Already Have
 
 The break-in features use items most servers already have. Their names are set in the config, so change them there if yours differ:
 

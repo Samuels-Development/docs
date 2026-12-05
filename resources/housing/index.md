@@ -1,4 +1,4 @@
-# Advanced Housing <VersionBadge repo="sd-housing" fallback="0.6.0" />
+# Advanced Housing <VersionBadge repo="sd-housing" fallback="0.8.0" />
 
 **Advanced Housing** (`sd-housing`) is a property system for FiveM: ownership, keys, door locks, a home panel on the wall of every house, security, decorating and an admin panel. It is built for the walk-in houses of `sd-housing-interiors` and the apartment towers of `sd-housing-towers`, and it also works for any building with doors.
 
@@ -34,7 +34,9 @@ A property can also be made by hand at any building: an admin stands at its door
 ### Buying and selling
 
 - A realtor page with every house for sale: a list beside a map, search, sorting, photos, floor plans, a GPS route and a look at the house from the street.
-- An agency desk anyone can walk up to, and a realtor job whose players sell a house to the client beside them for a commission.
+- An agency desk anyone can walk up to, and a realtor job whose players sell a house to the client beside them for a commission, for cash or on a mortgage.
+- A Dynasty 8 tablet for realtors, as inventory items, with a Control Centre, listing photos and AirShare to nearby phones.
+- The agency's own account, a boss menu for its managers, client requests for a realtor and a key handover after each sale.
 - Selling back to the market for a share of the price, or giving the property to another player.
 
 ### Keys and locks

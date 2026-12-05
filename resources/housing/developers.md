@@ -6,7 +6,7 @@
 |---------|-----|---------|
 | `/housingadmin` | `Admin.Group` | Opens the admin panel. Name set by `Admin.Command`. |
 | `/apartment [give, take, info, tp]` | `Apartments.Admin.Group` | Tower flats. See [Apartment Towers](./apartments#the-apartment-command). |
-| `/realtor` | Realtors, or anyone with `Realtor.Anywhere` | Opens the realtor page. Name set by `Realtor.Command`. |
+| `/realtor` | Realtors on duty, or anyone with `Realtor.Anywhere` | Opens the agent page. Off by default: `Realtor.Command.Enabled`. Name set by `Realtor.Command.Name`. Realtors usually use the [tablet items](./realtor#the-tablet). |
 | `/decorate` | Whoever may decorate the property they stand in | Opens and closes decorate mode. Name set by `Decor.Command`. |
 | `/shellcreator` | Admins, the `sd_housing.creator` ace, `Creator.Jobs` | Opens the Shell Creator. Name set by `Interiors.Creator.Command`. |
 | `/property` | Everyone | Opens the property page. Only exists when `Properties.Manage.Command` is set. It is `false` by default. |
@@ -116,6 +116,31 @@ local ok, flatOrWhy = exports['sd-housing']:GiveApartment(citizenid, flat)
 local ok, message = exports['sd-housing']:TakeApartment(citizenid)
 ```
 
+### Realtor, Agency and Mortgages
+
+```lua
+exports['sd-housing']:IsRealtor(source)              -- job, grade, on duty -> boolean
+exports['sd-housing']:IsRealtorManager(source)       -- Agency.ManageGrade or over -> boolean
+exports['sd-housing']:CanOpenRealtor(source, via?)   -- 'browse' (default) or 'agency' -> boolean
+exports['sd-housing']:GetListings()                  -- houses on the market, cheapest first
+exports['sd-housing']:GetRealtorSales(limit?)        -- the ledger's newest sales, 50 by default
+
+-- The agency's account. job is optional: Agency.Job, else the first of Job.Jobs.
+-- amount is whole dollars over 0.
+exports['sd-housing']:GetAgencyBalance(job?)                   -- -> integer or nil
+exports['sd-housing']:AddAgencyMoney(amount, reason?, job?)    -- -> true, balance or false, why
+exports['sd-housing']:RemoveAgencyMoney(amount, reason?, job?) -- -> true, balance or false, why ('short', 'busy', ...)
+exports['sd-housing']:GetAgencyTransactions(page?, per?, job?) -- -> { lines, total, page, pages, per }, newest first
+exports['sd-housing']:GetAgencyAccount(job?)                   -- -> { mode, job, balance }
+exports['sd-housing']:GetAgencyStaff(job?)                     -- -> { cid, name, grade, online }[]
+
+-- Mortgages
+exports['sd-housing']:GetMortgage(propertyId)      -- the open one on a house, or nil
+exports['sd-housing']:HasOpenMortgage(propertyId)  -- -> boolean
+exports['sd-housing']:GetMortgages(citizenid)      -- a character's, open and closed, newest first
+exports['sd-housing']:GetOpenMortgages(job?)       -- every open one, the next due first
+```
+
 ## Client Exports
 
 The client exports report on the local player and open pages. Use the server exports to act.
@@ -133,6 +158,10 @@ The client exports report on the local player and open pages. Use the server exp
 | `IsHomePanelOpen()` | `boolean` | Whether the home panel is up. |
 | `OpenRealtor(id?)` | `boolean` opened | Opens the realtor: the agent page for a realtor, or the listings for anyone with `Realtor.Anywhere`. With an id it opens on that listing. |
 | `CloseRealtor()` | | Closes the realtor. |
+| `OpenListing(id)` | `boolean` opened | Opens one house's listing. |
+| `OpenAgency(tab?)` | `boolean` opened | Opens a realtor's Agency page: `'overview'`, `'week'`, `'portfolio'`, `'sales'` or `'team'`, and for managers `'staff'`, `'account'` or `'mortgages'`. |
+| `IsRealtorOpen()` | `boolean` | Whether the realtor page is up. |
+| `GetRealtorAccess()` | `{ realtor, manager, browse, agency }` | Which realtor pages this player may open, for a phone or tablet to show its apps. |
 | `GetMyApartment()` | `{ id, label, number, floor, unit, tower }` or `nil` | This player's flat. |
 | `GetApartmentFloor()` | | The floor the lift should show as yours. |
 | `OpenApartmentDesk()` | | Opens the front desk's menu. |
@@ -171,6 +200,7 @@ Trigger these on the local client from a radial menu or a keybind.
 | `sd-housing:client:openPropertyMenu` | The same as `OpenPropertyMenu`. |
 | `sd-housing:client:openHomePanel` | The same as `OpenHomePanel`. |
 | `sd-housing:client:openRealtor` | The same as `OpenRealtor`. |
+| `sd-housing:client:openAgency` | The same as `OpenAgency`. |
 
 ### sd-housing:server:realtorSale
 
@@ -184,9 +214,20 @@ AddEventHandler('sd-housing:server:realtorSale', function(sale)
     -- sale.buyer       the buyer's server id
     -- sale.agent       the realtor's server id
     -- sale.commission  what the realtor was paid
-    -- sale.society     the amount paid into the job's society account
+    -- sale.society     the amount paid into the agency's account
+    -- sale.mortgage    on a mortgage sale: { id, down, total, payments, installment, rate }
 end)
 ```
+
+### Agency and mortgage events
+
+| Server event | Raised when | Data |
+|--------------|-------------|------|
+| `sd-housing:server:agencyTransaction` | Money moves in or out of the agency's account | `{ at, job, kind, amount, balance, actor, actorName, target, targetName, reason, ref }` |
+| `sd-housing:server:mortgagePayment` | A mortgage payment is made | `{ id, property, citizenid, amount, kind, remaining }` |
+| `sd-housing:server:mortgageClosed` | A mortgage is paid off or cancelled | `{ id, property, citizenid, status }` |
+| `sd-housing:server:mortgageDefaulted` | A house is taken back for a missed payment | `{ id, property, label, citizenid, remaining, job }` |
+| `sd-housing:server:settingChanged` | An admin changes a live setting | `key, value, was` |
 
 ## Bridges
 
