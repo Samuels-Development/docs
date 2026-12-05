@@ -193,6 +193,48 @@
   background-color: var(--vp-c-default-soft);
 }
 
+/* A labelled "Copy all" button that is always on show and stays put while the code scrolls */
+.vp-doc div[class*='language-'] > button.copy,
+.vp-code-group div[class*='language-'] > button.copy {
+  opacity: 1;
+  top: 10px;
+  right: 10px;
+  width: auto;
+  height: 30px;
+  padding: 0 11px 0 32px;
+  background-position: 9px 50%;
+  background-size: 16px;
+  color: var(--vp-c-text-2);
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 30px;
+  white-space: nowrap;
+}
+
+.vp-doc div[class*='language-'] > button.copy::after {
+  content: 'Copy all';
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied::after {
+  content: 'Copied';
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied::before,
+.vp-doc div[class*='language-'] > button.copy:hover.copied::before {
+  display: none;
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied,
+.vp-doc div[class*='language-'] > button.copy:hover.copied {
+  border-radius: 6px;
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc div[class*='language-'] > span.lang {
+  display: none;
+}
+
 /* ---- Scrollbar (dark mode) ---- */
 
 .dark ::-webkit-scrollbar {
@@ -217,13 +259,13 @@
 
 .vp-code-group .blocks {
   height: 546px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .vp-code-group .blocks div[class*="language-"] {
   margin: 0;
   border-radius: 0;
-  min-height: 100%;
+  height: 100%;
 }
 
 .vp-code-group .blocks div[class*="language-"].active {
@@ -233,6 +275,8 @@
 
 .vp-code-group .blocks div[class*="language-"].active > pre {
   flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
 
 /* ---- Download link (full config pages) ---- */
@@ -354,4 +398,14 @@ button,
 }
 .render-grid figcaption code {
   font-size: 12px;
+}
+/* Prop galleries (Computers > Props & Screens): square photographs taken in the game, in smaller tiles. */
+.render-grid.props {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.render-grid.props img {
+  aspect-ratio: 1 / 1;
+}
+.render-grid.props figcaption code {
+  overflow-wrap: anywhere; /* (a long model name wraps in the tile rather than being cut off) */
 }

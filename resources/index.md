@@ -64,6 +64,18 @@ An iOS-themed smartphone with 45+ server-backed apps: messages, mail, calls over
 ### [Tablet](/resources/tablet/)
 A companion tablet for the phone. Same apps, same accounts, same character and the same data on a bigger screen, with no pairing or syncing, plus a police MDT built for the larger layout. Requires sd-phone.
 
+### [Computers](/resources/computers/)
+A working desktop on any computer in your city, free and open source: mail, a document editor that prints to paper in the world, a browser for the city's own sites, banking, a company board and boss menu, security cameras, System Logs, and a Command Prompt with ten hacking minigames. Three original looks, live screens on the props, and an in-game admin panel to place computers, cameras and printers.
+
+### [Trap Phone](/resources/trapphone/)
+A keypad burner phone that runs a street business, free and open source: corner sales, drop-offs, haggling by text, plugs and contacts who reach out as you grow, turf run by crews, a money wash and a black market, and ten handset colours each with its own prop. Texts sd-phone both ways.
+
+### [Interact](/resources/interact/)
+Floating interaction prompts drawn on the thing you look at, free and open source: options on a drum, hold options, keyboard and controller, a small API for points on coordinates, entities, models and bones, and a drop-in stand-in for ox_target, qtarget and qb-target.
+
+### [Advanced Housing](/resources/housing/)
+A property system built for walk-in houses and apartment towers, in beta: 180 of the game's own houses with real interiors behind their front doors, 502 flats in four towers, a realtor with listings and floor plans, keys and door locks, a home panel on the wall, cameras, an intercom, an alarm and break-ins, full decorating with 446 furniture pieces, and an admin panel over it all.
+
 ---
 
 ## Common Dependencies
