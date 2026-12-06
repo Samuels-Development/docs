@@ -87,6 +87,11 @@ Database tables create themselves on first boot. The only SQL on this page is th
 
 Register one item per phone you want on your server. The item decides what the phone is: its frame colour, whether it folds, and which design it has.
 
+::: tip Don't want a phone item?
+Set `RequireItem = false` in `configs/phone.lua` and every player has a phone, no item needed. See
+[Phone without an item](/resources/phone/configuration#phone-without-an-item).
+:::
+
 | Item | What it is |
 | --- | --- |
 | `phone_<colour>` | the regular phone |

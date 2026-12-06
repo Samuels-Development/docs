@@ -26,6 +26,22 @@ Server-only secrets (`configs/server/apikeys.lua`) are deliberately excluded fro
 | `share.lua` | AirShare nearby-target rules |
 | `migrate.lua` | The lb-phone boot importer |
 
+## Phone without an item
+
+By default a player needs a phone item to use the phone. To give everyone a phone instead, set this
+in `configs/phone.lua`:
+
+```lua
+RequireItem = false,
+Command     = 'phone', -- optional: /phone opens and closes it, as well as the keybind
+```
+
+- Players with no phone item get the first phone in `Items`. A player who carries a phone item
+  still gets that phone's colour.
+- [Unique phones](/resources/phone/unique-phones) need real phone items, so they switch off.
+- [Phone cases](/resources/phone/installation#phone-cases) stay with the character instead of going
+  on the phone item.
+
 ## Phone number format
 
 `Number` in `configs/phone.lua` controls how long a new phone number is and how numbers are displayed. Numbers are always **stored as bare digits**, so this is presentation and generation only: no database column, contact, message or call log is rewritten, and every lookup keeps matching on digits.
