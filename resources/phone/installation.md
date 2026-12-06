@@ -368,168 +368,97 @@ By default every upload goes through your game server first, where `UploadLimits
 ## <span class="step-num">5</span> Video Calls Across Networks (Optional TURN) {#_5-turn-on-video-calls-turn}
 
 ::: tip This step is optional
-Video calls work without it. Skip it and most calls still connect. Set it up and the calls that
-cannot connect directly work too.
+Most video calls connect without it. It fixes the ones that can't. Skipping it? Hide the boot
+reminder with `WarnAboutTurn = false` in `configs/phone.lua`.
 :::
 
-Video calls send their picture **directly between the two players**. To find each other, both
-phones ask a public **STUN** server (Google's, free, built in) for their public address. STUN only
-introduces the two players and carries no video, so nobody pays for it. After that the picture
-goes straight from one player to the other.
+Video calls go **directly between the two players**. On some networks that fails: carrier-grade
+NAT, mobile hotspots, strict uni, work or public Wi-Fi. The call connects and the audio works, but
+the other person's video stays black. A **TURN** relay carries the video for those players. The
+phone always tries the direct route first, so only calls that need the relay use it.
 
-That direct connection works on most home connections, including two players on different
-networks. It fails when one of the two is on a network that blocks it, such as:
-
-- **carrier-grade NAT**, where an internet provider shares one public address between many customers
-- a **mobile hotspot**
-- a strict **uni, work or public** network
-
-For those players a **TURN** relay carries the picture instead. The phone always tries the direct
-route first and only falls back to the relay when that fails, so calls that can connect directly
-never touch it. lb-phone works the same way: STUN by default, Cloudflare TURN as an option.
-
-Without a relay, a call that cannot connect directly is easy to mistake for a bug: the call
-connects, the timer runs, the audio works (it goes through your voice resource), each player sees
-their own camera perfectly, and the other person's half of the screen stays black.
-
-The relay covers **video calls** and the **nearby-voice capture** that camera clips record. It does
-**not** touch Photogram Live, Vibez Live or bodycams: broadcasts are one-to-many and take their own
-[relay](./live-video) instead of TURN, and bodycams are rendered on the watching terminal and send no
-video at all.
+The relay covers video calls and the nearby-voice audio in camera clips.
 
 ### The easy way: Cloudflare (free tier)
 
 ::: warning Needs sd-phone v0.9.10 or newer
-On **v0.9.9 and older**, video calls do not read the Cloudflare convars: they only accept a fixed
-relay through `sd_phone_turn_*`. If you are on an older build, either update, or use
-[the fixed-relay option below](#the-alternative-your-own-turn-server). The Cloudflare pair still
-works on older builds for camera-clip audio, Photogram Live and bodycams, just not for calls.
+Older builds only take the [fixed relay](#the-alternative-your-own-turn-server) for calls.
 :::
 
-sd-phone talks to Cloudflare's TURN service directly, so you only paste four values (a TURN key
-here, then the [cost cap](#cap-the-cost)'s two) and it handles the rest, including refreshing
-credentials before they expire.
-
-1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) (a free account is fine).
-2. In the sidebar open **Realtime**, then the **TURN** tab.
-3. Click **Create TURN key** and give it any name, for example `sd-phone`.
-4. Cloudflare shows a **Turn Token ID** and a **API Token**. Copy both now; the API token is only
-   shown once.
-5. Put them in your `server.cfg` with `set`, exactly as below, and restart. Read
-   [Keep the keys private](#keep-the-keys-private) before you share your config with anyone.
+1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) (a free account works).
+2. Open **Realtime → TURN** and click **Create TURN key**.
+3. Copy the **Turn Token ID** and the **API Token** (shown only once) into `server.cfg`:
 
 ```cfg
 set sd_cf_turn_token_id  "paste-the-turn-token-id"
 set sd_cf_turn_api_token "paste-the-api-token"
 ```
 
-`configs/voice.lua` already has `Turn.Provider = 'cloudflare'` switched on. Then add the two values
-for the [cost cap](#cap-the-cost) below: until they are set the phone keeps the relay off, so it
-can never bill you past the free allowance.
-
-**What it costs.** The key lives on your own Cloudflare account, which gets **1,000 GB of relayed
-traffic free every month**. Past that Cloudflare charges $0.05 per GB
-([Cloudflare's pricing](https://developers.cloudflare.com/realtime/sfu/pricing/)). Only calls that
-actually go through the relay count, and only the data Cloudflare sends out to players. A relayed
-video call at full quality uses roughly 3 GB an hour, so the free allowance covers a few hundred
-hours of relayed calls a month. Calls that connect directly cost nothing, and the
-[cap](#cap-the-cost) below stops the relay before it ever goes past the free allowance.
-
-**You set these once and never touch them again.** The two values are a long-lived key, not a
-password that expires. The phone uses them to give each player a relay login of their own the first
-time they need one, lasting at most two hours. It renews the login well before it lapses, so a call
-always starts with at least an hour on it, and a login copied out of the game stops working within
-two hours. Nothing to rotate, nothing to renew.
-
-::: tip How do I know it worked?
-While no relay is configured, sd-phone prints a reminder in your server console at boot. It is
-only a reminder and switches nothing off. If you are happy running without a relay, silence it with
-`WarnAboutTurn = false` in `configs/phone.lua`. With the Cloudflare key set but not the cap's two
-values, a red line says the relay is off. Once all four are set, the console prints
-`TURN cap on: … GB of 990 GB used in the last 31 days` instead.
-To test the relay you need two players on **different** internet connections, not two clients on
-one PC, and at least one of them on a network that blocks direct connections. Two ordinary home
-connections usually connect directly and never touch the relay.
-:::
+Cloudflare gives **1,000 GB of relay traffic free every month**, then charges $0.05 per GB
+([pricing](https://developers.cloudflare.com/realtime/sfu/pricing/)). A relayed video call uses
+about 3 GB an hour. The phone gives each player their own relay login and renews it by itself.
 
 ### Cap the cost {#cap-the-cost}
 
-Cloudflare has no setting that stops TURN at the free 1,000 GB, so the phone does it for you. Every
-5 minutes it reads how much your account relayed over the last 31 days. At the cap it stops handing
-out relay logins and revokes the ones already out: calls already on the relay end within about five
-minutes, new calls connect directly only, the same as running without TURN. Relaying turns back on
-by itself once older usage drops out of the 31-day window.
+::: warning The cap is on by default: set it up, or turn it off
+The phone stops the relay at **990 GB** in any 31 days, so you stay inside the free 1,000 GB. It
+needs to read your usage from Cloudflare to do that, so **until you pick one of these, the
+Cloudflare relay stays off**:
 
-The cap is on by default, and the Cloudflare relay only runs once it can read your usage. It needs
-two more values from Cloudflare:
+- **Set up the cap (recommended):** the two values below.
+- **Turn the cap off:** `Turn.MonthlyCapGB = 0` in `configs/voice.lua`. The relay then has no
+  limit, and Cloudflare bills you for anything past 1,000 GB.
+:::
 
-1. Your **account ID**: the long string in the dashboard's address bar, straight after
-   `dash.cloudflare.com/`.
-2. An **API token** that can read your usage: open **My Profile → API Tokens → Create Token →
-   Create Custom Token**, add the permission **Account → Account Analytics → Read**, choose your
-   account under **Account Resources**, and create it. Copy the token; it is only shown once.
+1. Copy your **account ID**: the long string after `dash.cloudflare.com/` in the address bar.
+2. Create a token under **My Profile → API Tokens → Create Token → Create Custom Token** with
+   only **Account → Account Analytics → Read**, for your account.
+3. Add both to `server.cfg` and restart:
 
 ```cfg
 set sd_cf_account_id      "paste-the-account-id"
 set sd_cf_analytics_token "paste-the-analytics-token"
 ```
 
-The cap is `Turn.MonthlyCapGB` in `configs/voice.lua`: **990 GB** by default, which leaves room
-under the free 1,000 GB for the few minutes between checks and the calls still finishing. Set it
-lower if you like. `0` turns the cap off and relays with no limit, so Cloudflare bills you for
-anything past the free allowance.
+The console then prints `TURN cap on: … GB of 990 GB used in the last 31 days`. Run
+`sdphone:turn` in the console to check it any time.
 
-- With the cap working, the server console prints `TURN cap on: … GB of 990 GB used in the last 31
-  days` shortly after start. Run `sdphone:turn` in the server console to check the usage any time.
-- It counts the **last 31 days** rather than the calendar month, so every Cloudflare billing month
-  stays under the cap whatever day yours starts on.
-- If the usage cannot be read (a wrong token or account ID, or no reading for 30 minutes), the
-  phone stops relaying rather than relay blind, and the console says why.
-- Without the two values the Cloudflare relay stays off and the server says so at boot. Set them
-  from the console while the server runs and the relay comes on at the next check, or right away
-  with `sdphone:turn`.
-- With the cap on, relay logins last at most two hours whatever `Turn.TtlSeconds` says, so a login
-  copied out of the game cannot keep relaying long after the cap trips.
-- It counts every TURN key on the account. If the same account also uses Cloudflare's Realtime SFU
-  for something else, that shares the 1,000 GB and is not counted here.
+- Change the limit with `Turn.MonthlyCapGB`.
+- At the cap, or if the usage can't be read (wrong token or account ID), the relay switches off
+  and the console says why. It switches back on by itself.
+- With the cap on, a relay login lasts at most two hours, so one copied out of the game soon stops
+  working.
+
+::: tip Testing the relay
+Two clients on one PC, or two ordinary home connections, connect directly and never use the
+relay. Test with one player on a mobile hotspot.
+:::
 
 ### Keep the keys private {#keep-the-keys-private}
 
-The TURN key is the one that can cost money. Anyone holding its token ID and API token can make
-their own relay logins on your account, and the cap cannot stop them: it only controls the logins
-the phone hands out. sd-phone keeps all four values on the server. Players only ever receive a relay
-login of their own (at most two hours long while the cap is on), and the console never prints a key.
+Anyone with your TURN token ID and API token can relay on your account, and the cap can't stop
+them. The phone never sends the keys to players or prints them.
 
-- Set them with `set`, exactly as shown above. Never use `setr`, which sends the value to every
-  player's game, or `sets`, which publishes it in the server list.
-- Keep `server.cfg` out of screenshots, tickets and Discord. Anyone who can open it (txAdmin's
-  config editor, FTP, your host's panel) can read the keys. So can every server script you run, the
-  same as your database password, so only run resources you trust.
-- Give the analytics token nothing but **Account Analytics: Read** on your one account. It can read
-  your account's statistics but cannot spend or change anything. For extra safety, set **Client IP
-  Address Filtering** while creating it to your FiveM server's public IP, so a copied token is
-  useless anywhere else. If your server's IP ever changes, the cap can no longer read usage, so the
-  relay turns off and the console says why.
-- If a key leaks, replace it. For the TURN key, delete it under **Realtime → TURN** and create a new
-  one. For the analytics token, roll it under **My Profile → API Tokens**. Put the new values in
-  `server.cfg` and restart.
+- Use `set` as shown. Never `setr` (sends the value to every player) or `sets` (shows it in the
+  server list).
+- Don't share `server.cfg` in tickets, screenshots or Discord.
+- Optional: lock the analytics token to your server's IP under **Client IP Address Filtering**.
+- If a key leaks, delete the TURN key under **Realtime → TURN** and create a new one, or roll the
+  analytics token under **My Profile → API Tokens**.
 
 ### The alternative: your own TURN server
 
-Running [coturn](https://github.com/coturn/coturn)? Give it a `static-auth-secret` and sd-phone issues
-every player a login of their own that expires, so nothing worth copying sits in the game. A relay
-on a server you already rent costs nothing beyond that server's bandwidth. It can also sit
-alongside the Cloudflare pair as an extra relay. It covers **video calls only**: the nearby-voice
-capture in camera clips uses just the Cloudflare pair.
+Running [coturn](https://github.com/coturn/coturn)? Set its `static-auth-secret` and every player
+gets their own expiring login. Video calls only; it can run alongside Cloudflare.
 
 ```cfg
 set sd_phone_turn_url    "turn:turn.example.com:3478"
 set sd_phone_turn_secret "the static-auth-secret from turnserver.conf"
 ```
 
-A provider that only gives you a **fixed** username and password, such as
-[Metered](https://www.metered.ca/stun-turn), uses this pair instead. It is one login shared by every
-player, which anyone can copy out of the game, so the server warns about it at boot:
+A provider with one **fixed** username and password, such as
+[Metered](https://www.metered.ca/stun-turn), uses these instead. Every player shares that login and
+can copy it, so the server warns about it at boot:
 
 ```cfg
 set sd_phone_turn_url        "turn:turn.example.com:3478"
@@ -537,20 +466,13 @@ set sd_phone_turn_username   "your-username"
 set sd_phone_turn_credential "your-password"
 ```
 
-::: warning Do not paste a generated Cloudflare or Twilio credential here
-These three convars are for a relay with a **fixed** password that you control, such as your own
-coturn box. Cloudflare and Twilio hand out credentials that expire within a day, and these convars
-have no way to renew one, so a pasted value would stop working overnight.
-
-That is not a reason to avoid Cloudflare: use the `sd_cf_turn_*` pair in the section above instead,
-where the phone renews credentials for you and you never have to touch them.
+::: warning Don't paste a Cloudflare or Twilio credential here
+Those expire within a day and these convars can't renew them. Use the `sd_cf_turn_*` pair above.
 :::
 
-::: tip Running Photogram Live or Vibez Live? That is a separate setup
-Live broadcasts do not use TURN. They go through their own relay, and without it a stream cuts out
-for anyone not on the streamer's network. The steps are on the [Live Broadcasts](./live-video) page,
-under [Set up the relay](./live-video#step-2-set-up-the-relay-stops-the-cutting-out). Bodycams need
-nothing extra.
+::: tip Photogram Live and Vibez Live use their own relay
+See [Set up the relay](./live-video#step-2-set-up-the-relay-stops-the-cutting-out) on the Live
+Broadcasts page. Bodycams need nothing extra.
 :::
 
 ## <span class="step-num">6</span> Start the Resource
@@ -716,7 +638,7 @@ That's the whole integration. Sell or spawn `sim_card` anywhere you like — an 
 | `sd_qbox_cdn_key` | empty | The Qbox CDN token, when `Provider = 'qbox'`; prefer `configs/server/apikeys.lua` |
 | `sd_phone_lbcompat` | `true` | The [lb-phone compatibility layer](./lb-phone-compatibility); set `false` to disable |
 | `sd_cf_turn_token_id`<br>`sd_cf_turn_api_token` | empty | Optional Cloudflare TURN relay for players who cannot connect directly, used by the WebRTC features: video calls and nearby-voice capture in camera clips. Live broadcasts and bodycams do not use it. See [step 5](#_5-turn-on-video-calls-turn) |
-| `sd_cf_account_id`<br>`sd_cf_analytics_token` | empty | Needed for the Cloudflare relay. Your Cloudflare account ID and an API token with **Account Analytics: Read**, so the phone can [cap TURN usage](#cap-the-cost) under the free allowance. Without them the Cloudflare relay stays off, unless `Turn.MonthlyCapGB = 0` |
+| `sd_cf_account_id`<br>`sd_cf_analytics_token` | empty | Recommended with the Cloudflare relay: your account ID and an **Account Analytics: Read** token, so the phone can [cap the cost](#cap-the-cost). The cap is on by default, so without them the Cloudflare relay stays off unless you set `Turn.MonthlyCapGB = 0` |
 | `sd_phone_turn_url`<br>`sd_phone_turn_secret` | empty | Optional. Your own coturn server, with its `static-auth-secret`: every player gets their own expiring login. Video calls only. Used in addition to the above |
 | `sd_phone_turn_url`<br>`sd_phone_turn_username`<br>`sd_phone_turn_credential` | empty | Optional. A TURN server with one fixed login (Metered), used in addition to the above. Video calls only. Shared by every player, so the server warns about it |
 
