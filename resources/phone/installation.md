@@ -411,7 +411,7 @@ needs to read your usage from Cloudflare to do that, so **until you pick one of 
 Cloudflare relay stays off**:
 
 - **Set up the cap (recommended):** the two values below.
-- **Turn the cap off:** `Turn.MonthlyCapGB = 0` in `configs/voice.lua`. The relay then has no
+- **Turn the cap off:** `Turn.MonthlyCapGB = 0` in `configs/phone.lua`. The relay then has no
   limit, and Cloudflare bills you for anything past 1,000 GB.
 :::
 

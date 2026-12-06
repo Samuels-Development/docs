@@ -16,7 +16,7 @@ Server-only secrets (`configs/server/apikeys.lua`) are deliberately excluded fro
 | File | Covers |
 |---|---|
 | `config.lua` | The index that merges the per-app files; debug flag |
-| `phone.lua` | Open/close behaviour, keybind, the phone item list and their frame colours, the [phone number format](#phone-number-format), and the video-call TURN reminder |
+| `phone.lua` | Open/close behaviour, keybind, the phone item list and their frame colours, the [phone number format](#phone-number-format), and the video-call [TURN relay](./installation#_5-turn-on-video-calls-turn) with its [cost cap](./installation#cap-the-cost) |
 | `uniqueandsim.lua` | [Unique phones, SIM cards, built-in numbers, cloud backups](/resources/phone/unique-phones) |
 | `apps.lua` | Dock, home wallpaper, and the full app catalog. Per app: `base = true` ships it uninstallable; `enabled = false` disables it server-wide: hidden from the home screen and App Store, removed from phones that had it installed, and its notification banners dropped (emergency alerts still show); `requires = {}` hides it from a player until they clear a gate |
 | `lockscreen.lua` | Lockscreen appearance |
@@ -346,7 +346,7 @@ built-in one.
 | File | Covers |
 |---|---|
 | `photos.lua` | Camera and gallery caps, upload limits |
-| `voice.lua` | The voice script behind calls and radio, and the optional [TURN relay](./installation#_5-turn-on-video-calls-turn) for video calls and nearby-voice capture in camera clips |
+| `voice.lua` | The voice script behind calls and radio, and nearby-voice capture in camera clips |
 | `voicememos.lua` | Recording caps |
 | `photogram.lua` | Photogram feed and live-streaming knobs |
 | `birdy.lua` | Birdy post rules |
