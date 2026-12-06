@@ -406,8 +406,9 @@ relay through `sd_phone_turn_*`. If you are on an older build, either update, or
 works on older builds for camera-clip audio, Photogram Live and bodycams, just not for calls.
 :::
 
-sd-phone talks to Cloudflare's TURN service directly, so you only paste two values and it handles
-the rest, including refreshing credentials before they expire.
+sd-phone talks to Cloudflare's TURN service directly, so you only paste four values (a TURN key
+here, then the [cost cap](#cap-the-cost)'s two) and it handles the rest, including refreshing
+credentials before they expire.
 
 1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) (a free account is fine).
 2. In the sidebar open **Realtime**, then the **TURN** tab.
@@ -421,7 +422,9 @@ set sd_cf_turn_token_id  "paste-the-turn-token-id"
 set sd_cf_turn_api_token "paste-the-api-token"
 ```
 
-That's it. `configs/voice.lua` already has `Turn.Provider = 'cloudflare'` switched on.
+`configs/voice.lua` already has `Turn.Provider = 'cloudflare'` switched on. Then add the two values
+for the [cost cap](#cap-the-cost) below: until they are set the phone keeps the relay off, so it
+can never bill you past the free allowance.
 
 **What it costs.** The key lives on your own Cloudflare account, which gets **1,000 GB of relayed
 traffic free every month**. Past that Cloudflare charges $0.05 per GB
@@ -432,29 +435,32 @@ hours of relayed calls a month. Calls that connect directly cost nothing, and th
 [cap](#cap-the-cost) below stops the relay before it ever goes past the free allowance.
 
 **You set these once and never touch them again.** The two values are a long-lived key, not a
-password that expires. The phone uses them to give each player a short-lived relay login of their
-own the first time they need one. It renews the login shortly before it lapses and revokes it when
-the player disconnects, so a login copied out of the game stops working once its owner leaves.
-Nothing to rotate, nothing to renew.
+password that expires. The phone uses them to give each player a relay login of their own the first
+time they need one, lasting at most two hours. It renews the login well before it lapses, so a call
+always starts with at least an hour on it, and a login copied out of the game stops working within
+two hours. Nothing to rotate, nothing to renew.
 
 ::: tip How do I know it worked?
 While no relay is configured, sd-phone prints a reminder in your server console at boot. It is
-only a reminder and switches nothing off. Once the convars are set, that line disappears. If you
-are happy running without a relay, silence it with `WarnAboutTurn = false` in `configs/phone.lua`.
+only a reminder and switches nothing off. If you are happy running without a relay, silence it with
+`WarnAboutTurn = false` in `configs/phone.lua`. With the Cloudflare key set but not the cap's two
+values, a red line says the relay is off. Once all four are set, the console prints
+`TURN cap on: … GB of 990 GB used in the last 31 days` instead.
 To test the relay you need two players on **different** internet connections, not two clients on
 one PC, and at least one of them on a network that blocks direct connections. Two ordinary home
 connections usually connect directly and never touch the relay.
 :::
 
-### Cap the cost (recommended) {#cap-the-cost}
+### Cap the cost {#cap-the-cost}
 
 Cloudflare has no setting that stops TURN at the free 1,000 GB, so the phone does it for you. Every
-5 minutes it reads how much your account relayed over the last 31 days. At the cap it stops
-relaying and revokes every relay login already handed out, which stops Cloudflare billing straight
-away. Players then connect directly only, the same as running without TURN, until older usage
-drops out of the 31-day window and relaying turns back on by itself.
+5 minutes it reads how much your account relayed over the last 31 days. At the cap it stops handing
+out relay logins and revokes the ones already out: calls already on the relay end within about five
+minutes, new calls connect directly only, the same as running without TURN. Relaying turns back on
+by itself once older usage drops out of the 31-day window.
 
-It needs two more values from Cloudflare:
+The cap is on by default, and the Cloudflare relay only runs once it can read your usage. It needs
+two more values from Cloudflare:
 
 1. Your **account ID**: the long string in the dashboard's address bar, straight after
    `dash.cloudflare.com/`.
@@ -468,8 +474,9 @@ set sd_cf_analytics_token "paste-the-analytics-token"
 ```
 
 The cap is `Turn.MonthlyCapGB` in `configs/voice.lua`: **990 GB** by default, which leaves room
-under the free 1,000 GB for the few minutes between checks. Set it lower if you like, or `0` to
-turn it off.
+under the free 1,000 GB for the few minutes between checks and the calls still finishing. Set it
+lower if you like. `0` turns the cap off and relays with no limit, so Cloudflare bills you for
+anything past the free allowance.
 
 - With the cap working, the server console prints `TURN cap on: … GB of 990 GB used in the last 31
   days` shortly after start. Run `sdphone:turn` in the server console to check the usage any time.
@@ -477,8 +484,11 @@ turn it off.
   stays under the cap whatever day yours starts on.
 - If the usage cannot be read (a wrong token or account ID, or no reading for 30 minutes), the
   phone stops relaying rather than relay blind, and the console says why.
-- Without the two values the cap is not active: TURN works as before, and the server warns about it
-  at boot.
+- Without the two values the Cloudflare relay stays off and the server says so at boot. Set them
+  from the console while the server runs and the relay comes on at the next check, or right away
+  with `sdphone:turn`.
+- With the cap on, relay logins last at most two hours whatever `Turn.TtlSeconds` says, so a login
+  copied out of the game cannot keep relaying long after the cap trips.
 - It counts every TURN key on the account. If the same account also uses Cloudflare's Realtime SFU
   for something else, that shares the 1,000 GB and is not counted here.
 
@@ -684,7 +694,7 @@ That's the whole integration. Sell or spawn `sim_card` anywhere you like — an 
 | `sd_qbox_cdn_key` | empty | The Qbox CDN token, when `Provider = 'qbox'`; prefer `configs/server/apikeys.lua` |
 | `sd_phone_lbcompat` | `true` | The [lb-phone compatibility layer](./lb-phone-compatibility); set `false` to disable |
 | `sd_cf_turn_token_id`<br>`sd_cf_turn_api_token` | empty | Optional Cloudflare TURN relay for players who cannot connect directly, used by the WebRTC features: video calls and nearby-voice capture in camera clips. Live broadcasts and bodycams do not use it. See [step 5](#_5-turn-on-video-calls-turn) |
-| `sd_cf_account_id`<br>`sd_cf_analytics_token` | empty | Optional. Your Cloudflare account ID and an API token with **Account Analytics: Read**, so the phone can [cap TURN usage](#cap-the-cost) under the free allowance. Without them the cap is not active |
+| `sd_cf_account_id`<br>`sd_cf_analytics_token` | empty | Needed for the Cloudflare relay. Your Cloudflare account ID and an API token with **Account Analytics: Read**, so the phone can [cap TURN usage](#cap-the-cost) under the free allowance. Without them the Cloudflare relay stays off, unless `Turn.MonthlyCapGB = 0` |
 | `sd_phone_turn_url`<br>`sd_phone_turn_secret` | empty | Optional. Your own coturn server, with its `static-auth-secret`: every player gets their own expiring login. Video calls only. Used in addition to the above |
 | `sd_phone_turn_url`<br>`sd_phone_turn_username`<br>`sd_phone_turn_credential` | empty | Optional. A TURN server with one fixed login (Metered), used in addition to the above. Video calls only. Shared by every player, so the server warns about it |
 
