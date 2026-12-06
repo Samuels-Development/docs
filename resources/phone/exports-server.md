@@ -1674,6 +1674,100 @@ exports['sd-phone']:uploadMedia(screenshotDataUrl, 'mugshot.jpg', function(url, 
 end)
 ```
 
+### airshareImage
+
+Offer hosted images to the phone of a player standing next to the sender, through the phone's own AirShare. The recipient gets the normal accept/decline prompt with a preview of the first image, the sender gets the usual "accepted / declined" notices, and accepting saves every image into the recipient's gallery. A realtor's tablet sending a house's floor plan to the client beside them is the typical use.
+
+**Syntax**
+```lua
+local result = exports['sd-phone']:airshareImage(source, target, opts, cb)
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `source` | `number` | Server ID of the player sending |
+| `target` | `number` | Server ID of the player receiving |
+| `opts` | `table` | What to share, see below |
+| `cb` | `function?` | `function(outcome)`, called exactly once if the prompt went out |
+
+| Option | Type | Description |
+|---|---|---|
+| `url` / `urls` | `string` / `string[]` | One HTTPS image URL, or up to 10. They must already be hosted: upload first with [uploadMedia](#uploadmedia) |
+| `title` | `string?` | What the prompt says is shared, for example `"12 Grove St - floor plan"` |
+| `fromName` | `string?` | Who the prompt says it is from. Defaults to the sender as the recipient's phone names them |
+| `app` | `string?` | A small line above the title, for example `"Dynasty 8"` |
+| `label` | `string?` | The noun in the sender's notices, for example `"floor plan"`. Defaults to `photo` or `N photos` |
+| `pocketed` | `boolean?` | `true` lets the recipient's phone be put away: they answer when they next open it |
+| `allowSelf` | `boolean?` | `true` allows `source` and `target` to be the same player, for testing on your own |
+
+| Return | Type | Description |
+|---|---|---|
+| `result` | `table` | Returned at once: `{ success = true, id }` once the prompt is out, or `{ success = false, code, message? }` |
+
+| `code` | Meaning |
+|---|---|
+| `invalid-source` / `invalid-target` | Not a connected player |
+| `invalid` / `invalid-url` | `opts` is not a table, or a URL is missing, not HTTPS, too long, or there are more than 10 |
+| `not-nearby` | The recipient is out of AirShare range, or their phone is not out (see `pocketed`) |
+| `rate-limited` | The sender is sharing too fast |
+| `too-many-pending` / `target-busy` | The sender, or the recipient, already has too many shares waiting |
+| `too-large` | The share is over the size limit |
+| `refused` | Refused for another reason; `message` says why |
+
+`cb(outcome)` gets `accepted`, `declined`, `failed` (accepted, but every image was already in their gallery), `expired` (unanswered for 60 seconds) or `cancelled` (either player left).
+
+::: info
+Every rule of a player's own AirShare still applies: range, the phone being out, the sender's cooldown and the pending limits on both sides. Duplicate URLs are dropped, and images the recipient already has are skipped.
+:::
+
+**Example**
+```lua
+local result = exports['sd-phone']:airshareImage(source, clientId, {
+    urls     = { floorPlanUrl, frontPhotoUrl },
+    title    = '12 Grove St',
+    app      = 'Dynasty 8',
+    label    = 'listing photos',
+}, function(outcome)
+    if outcome == 'accepted' then
+        print('Client saved the listing photos')
+    end
+end)
+
+if not result.success then
+    print('Could not share: ' .. result.code)
+end
+```
+
+### isPhoneOpen
+
+Check whether a player has their phone out right now, as AirShare counts it. Read-only; useful before [airshareImage](#airshareimage) to tell the player to take their phone out.
+
+**Syntax**
+```lua
+local open = exports['sd-phone']:isPhoneOpen(source)
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `source` | `number` | Player server ID |
+
+| Return | Type | Description |
+|---|---|---|
+| `open` | `boolean` | `true` when the phone is out |
+
+### mediaConfigured
+
+Check whether this server has a media host set up (the Fivemanage key behind [uploadMedia](#uploadmedia)), so a script can say "no image host" up front instead of after a failed upload. Read-only; never reveals the key.
+
+**Syntax**
+```lua
+local ready = exports['sd-phone']:mediaConfigured()
+```
+
+| Return | Type | Description |
+|---|---|---|
+| `ready` | `boolean` | `true` when uploads can work |
+
 The account exports query the shared login engine behind the social apps. The account apps are `photogram`, `cherry`, `vibez`, `birdy`, `mail`, and `ryde`.
 
 ## App accounts
