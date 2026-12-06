@@ -415,7 +415,8 @@ credentials before they expire.
 3. Click **Create TURN key** and give it any name, for example `sd-phone`.
 4. Cloudflare shows a **Turn Token ID** and a **API Token**. Copy both now; the API token is only
    shown once.
-5. Put them in your `server.cfg` and restart:
+5. Put them in your `server.cfg` with `set`, exactly as below, and restart. Read
+   [Keep the keys private](#keep-the-keys-private) before you share your config with anyone.
 
 ```cfg
 set sd_cf_turn_token_id  "paste-the-turn-token-id"
@@ -491,6 +492,27 @@ anything past the free allowance.
   copied out of the game cannot keep relaying long after the cap trips.
 - It counts every TURN key on the account. If the same account also uses Cloudflare's Realtime SFU
   for something else, that shares the 1,000 GB and is not counted here.
+
+### Keep the keys private {#keep-the-keys-private}
+
+The TURN key is the one that can cost money. Anyone holding its token ID and API token can make
+their own relay logins on your account, and the cap cannot stop them: it only controls the logins
+the phone hands out. sd-phone keeps all four values on the server. Players only ever receive a relay
+login of their own (at most two hours long while the cap is on), and the console never prints a key.
+
+- Set them with `set`, exactly as shown above. Never use `setr`, which sends the value to every
+  player's game, or `sets`, which publishes it in the server list.
+- Keep `server.cfg` out of screenshots, tickets and Discord. Anyone who can open it (txAdmin's
+  config editor, FTP, your host's panel) can read the keys. So can every server script you run, the
+  same as your database password, so only run resources you trust.
+- Give the analytics token nothing but **Account Analytics: Read** on your one account. It can read
+  your account's statistics but cannot spend or change anything. For extra safety, set **Client IP
+  Address Filtering** while creating it to your FiveM server's public IP, so a copied token is
+  useless anywhere else. If your server's IP ever changes, the cap can no longer read usage, so the
+  relay turns off and the console says why.
+- If a key leaks, replace it. For the TURN key, delete it under **Realtime → TURN** and create a new
+  one. For the analytics token, roll it under **My Profile → API Tokens**. Put the new values in
+  `server.cfg` and restart.
 
 ### The alternative: your own TURN server
 
