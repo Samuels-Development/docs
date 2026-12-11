@@ -4,6 +4,7 @@ import { useData } from 'vitepress'
 import { computed } from 'vue'
 import ComingSoon from './ComingSoon.vue'
 import NovonodeCard from './NovonodeCard.vue'
+import NovonodeNavButton from './NovonodeNavButton.vue'
 
 const { Layout } = DefaultTheme
 const { frontmatter, page } = useData()
@@ -16,6 +17,7 @@ const isHome = computed(() => page.value.relativePath === 'index.md')
 
 <template>
   <Layout>
+    <template #nav-bar-content-after><NovonodeNavButton /></template>
     <template #aside-top><NovonodeCard placement="aside" /></template>
     <template #sidebar-nav-after><NovonodeCard v-if="!isHome" placement="sidebar" :class="{ 'nn-card--always': !hasAside }" /></template>
   </Layout>

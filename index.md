@@ -14,8 +14,6 @@ aside: false
   </div>
 </div>
 
-<NovonodeBanner />
-
 ## Our Resources
 
 <div class="res-section">
@@ -201,6 +199,8 @@ aside: false
     </div>
   </div>
 </div>
+
+<NovonodeBanner />
 
 ## Running into a problem?
 
