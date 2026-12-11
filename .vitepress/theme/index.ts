@@ -7,6 +7,7 @@ import HomeResources from './components/HomeResources.vue'
 import HomeQuickStart from './components/HomeQuickStart.vue'
 import HomeStats from './components/HomeStats.vue'
 import HomeSupport from './components/HomeSupport.vue'
+import NovonodeBanner from './components/NovonodeBanner.vue'
 import './custom.css'
 
 export default {
@@ -20,5 +21,6 @@ export default {
     app.component('HomeQuickStart', HomeQuickStart)
     app.component('HomeStats', HomeStats)
     app.component('HomeSupport', HomeSupport)
+    app.component('NovonodeBanner', NovonodeBanner)
   },
 }
