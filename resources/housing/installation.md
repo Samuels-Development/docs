@@ -14,11 +14,11 @@ Install **Advanced Housing** (`sd-housing`) with its three companion resources, 
 | `sd-housing-towers` | Optional | The apartment towers. Needs `ox_lib` and `ox_target`. |
 | `ox_target`, `qb-target` or `qtarget` | Optional for `sd-housing` | Used for the home panel, the agency desk, windows and the battering ram. Without one, `sd-housing` shows a prompt instead. `sd-housing-towers` requires `ox_target`. |
 | `ox_inventory` | Optional | Stashes, safes and mailbox parcels. |
-| `qbx_garages` | Optional | Property garages. |
+| A garage script | Optional | Property garages. [21 are supported](./keys-locks#garage-scripts). |
 | A clothing resource | Optional | Wardrobes. `illenium-appearance` by default, see `configs/shared/points.lua`. |
 | `pma-voice` | Optional | Voice on intercom calls. |
 
-A property only offers what is running. With no `ox_inventory` there is no stash, with no `qbx_garages` there is no garage point.
+A property only offers what is running. With no `ox_inventory` there is no stash, with no supported garage script there is no garage point.
 
 ## <span class="step-num">1</span> Add the Resources
 
@@ -49,7 +49,7 @@ ensure ox_lib
 ensure qbx_core
 ensure ox_target
 ensure ox_inventory
-ensure qbx_garages
+ensure qbx_garages # or your garage script
 
 ensure sd-housing-interiors
 ensure sd-housing-towers

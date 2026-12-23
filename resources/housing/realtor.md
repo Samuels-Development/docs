@@ -192,6 +192,13 @@ From the property page or the home panel, an owner can:
 - **Sell to the market** for `Properties.SellBack` of the price (60 % by default). `SellBack = 0` turns selling off. What happens to the decor is set by `Decor.OnSale`: `'refund'` removes it and pays the refund share to the seller, `'keep'` leaves it for the next owner, `'clear'` removes it with nothing back.
 - **Give it away** to another player.
 
+::: warning The agency pays when a house is sold back
+The money comes out of the account of the agency that sold the house. If the account is short, the sale is refused.
+
+- Recommended: keep money in the account from the boss menu.
+- Or set `Agency.Account = false` in `configs/shared/realtor.lua`. The money then comes from nowhere, and mortgages are off.
+:::
+
 Neither is possible while the house has an open mortgage. Letters and parcels go with the household when a house changes hands. The mailbox stays with the house.
 
 ## Configuration

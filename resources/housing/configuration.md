@@ -86,9 +86,11 @@ Edit the file, then restart `sd-housing`. It streams nothing itself, so it can b
 | `PlaceRange` | `30.0` | Metres from the entrance an owner may place one. |
 | `Stash.Slots` / `Stash.Weight` | `50` / `250000` | One shared stash per property (`ox_inventory`). Weight in grams. |
 | `Wardrobe.Event` | `'illenium-appearance:client:openOutfitMenu'` | The client event that opens your clothing resource's wardrobe. |
-| `Garage.Enabled` | `true` | One garage per property with a garage point (`qbx_garages`). |
-| `Garage.Shared` | `false` | `true`: everyone with a key sees every vehicle parked there. |
-| `Garage.VehicleType` | `'car'` | The garage's vehicle type. |
+| `Garage.Enabled` | `true` | One garage per property with a garage point. |
+| `Garage.Script` | `'auto'` | The garage script it uses: found by itself, or its name. `false` for none. [Supported scripts](./keys-locks#garage-scripts). |
+| `Garage.Shared` | `false` | `true`: everyone with a key sees every vehicle parked there (`qbx_garages` and `rhd_garage`). |
+| `Garage.VehicleType` | `'car'` | `'car'`, `'air'` or `'sea'`. |
+| `Garage.Distance` | `2.5` | Metres the prompt shows from, for a garage script that has none of its own. |
 
 ## Admin
 

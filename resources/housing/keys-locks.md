@@ -62,7 +62,31 @@ Each is a point inside the property. An admin places points in the admin panel. 
 |-------|-------|-------|
 | Stash | `ox_inventory` | One shared stash per property for its owner and keyholders. `Stash.Slots` and `Stash.Weight`. |
 | Wardrobe | A clothing resource | Triggers the client event in `Wardrobe.Event`. |
-| Garage | `qbx_garages` | One garage per property with a garage point. With `Garage.Shared = false` each person sees only their own vehicles. |
+| Garage | A garage script | One garage per property with a garage point. See [Garage scripts](#garage-scripts). |
+
+### Garage Scripts
+
+The garage script you run is found by itself. If two run, name yours in `Garage.Script` in `configs/shared/points.lua`.
+
+| Script | Prompt | Setup and limits |
+|---|---|---|
+| `qbx_garages` | its own | |
+| `jg-advancedgarages` | its own (v4), `sd-housing`'s (v3) | |
+| `esx_garage` | its own | 2.0 or newer |
+| `qb-garages` | its own | Don't run `qb-houses` beside it: cars could not be parked |
+| `qs-advancedgarages` | its own | |
+| `cd_garage` | `sd-housing`'s | A version with the `cd_garage:PropertyGarage:Open` event |
+| `op-garages` | `sd-housing`'s | 2.5.0 or newer |
+| `rhd_garage` | its own | The paid version. A sale sends the cars left inside to the depot |
+| `codem-garagesv2` | `sd-housing`'s | A sale sends the cars left inside to its default garage |
+| `msk_garage` | its own | ESX. Its `Config.PrivateGarageMaxMembers` limits the keyholders |
+| `vms_garagesv2` | `sd-housing`'s | It keeps a file per garage in `CREATED_PARKINGS`: delete a removed garage's yourself |
+| `ZSX_Garages` | its own | |
+| `okokGarage`, `ak47_garage`, `ak47_qb_garage`, `codem-garage`, `loaf_garage`, `RxGarages`, `mt_garages`, `mGarage`, `renzu_garage` | `sd-housing`'s | |
+
+Cars left inside when the house is sold stay in that garage, except where the table says otherwise.
+
+### Wardrobe Events
 
 Wardrobe events for common clothing resources:
 

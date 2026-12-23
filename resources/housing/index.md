@@ -70,7 +70,7 @@ One panel (`/housingadmin`) with an overview, every property in a drawer, a map 
 | Database | `oxmysql` (required) |
 | Target | `ox_target`, `qb-target` or `qtarget`. Without one, `sd-housing` shows a prompt. The towers need `ox_target`. |
 | Inventory | `ox_inventory` for stashes, safes and parcels |
-| Garages | `qbx_garages` |
+| Garages | `qbx_garages`, `jg-advancedgarages`, `qb-garages`, `cd_garage`, `okokGarage` and [16 more](./keys-locks#garage-scripts) |
 | Wardrobe | A clothing resource, opened through a client event (`illenium-appearance` by default) |
 | Phones | `lb-phone`, `qb-phone`, `sd-phone`, `npwd`, `qs-smartphone-pro`, `qs-smartphone`, `gcphone`, `gksphone`, `yseries`, `roadphone`, `codem-phone` |
 | Dispatch | `ps-dispatch`, `cd_dispatch`, `lb-tablet`, `origen_police`, `tk_dispatch`, `rcore_dispatch`, `fd_dispatch`, `mt_dispatch`, `qs-dispatch`, `redutzu-mdt`, `sd-phone` (its MDT) |

@@ -18,9 +18,15 @@ return {
         Event = 'illenium-appearance:client:openOutfitMenu',
     },
 
-    Garage = { -- qbx_garages; one garage per property with a garage point, for its owner and keyholders
+    Garage = { -- one garage per property with a garage point, for its owner and keyholders
         Enabled = true,
-        Shared = false, -- true: everyone with a key sees every vehicle parked there; false: each sees their own
-        VehicleType = 'car',
+        -- The garage script it goes to. 'auto': the first of these that runs; or its name; false: none.
+        --   qbx_garages, jg-advancedgarages, esx_garage (2.0), qb-garages, qs-advancedgarages, cd_garage, op-garages,
+        --   okokGarage, ak47_garage, rhd_garage, vms_garagesv2, codem-garage, loaf_garage, RxGarages, ZSX_Garages,
+        --   mt_garages, codem-garagesv2, mGarage, msk_garage, renzu_garage, ak47_qb_garage (README, "Garages")
+        Script = 'auto',
+        Shared = false, -- true: everyone with a key sees every vehicle parked there; false: each sees their own (qbx_garages, rhd_garage)
+        VehicleType = 'car', -- 'car', 'air' or 'sea'
+        Distance = 2.5, -- metres the prompt shows from, for a garage script that shows none itself
     },
 }

@@ -57,10 +57,10 @@ A property only offers what is running:
 | Missing | Check |
 |---------|-------|
 | Stash | `ox_inventory` is started, and a stash point is placed. |
-| Garage | `qbx_garages` is started, `Points.Garage.Enabled = true`, and the property has a garage point. |
+| Garage | A [supported garage script](./keys-locks#garage-scripts) is started, `Points.Garage.Enabled = true`, and the property has a garage point. |
 | Wardrobe | `Points.Wardrobe.Event` is the client event of your clothing resource, and a wardrobe point is placed. |
 
-The admin panel's drawer says so when `ox_inventory` or `qbx_garages` is not running.
+The admin panel's drawer says so when `ox_inventory` or a supported garage script is not running.
 
 ## Lock Prompt Does Not Show
 

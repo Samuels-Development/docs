@@ -99,6 +99,7 @@ With `KeyDisarms = true` a household member unlocking a door disarms it. With au
 | `Alarm.KeyDisarms` | `true` | Unlocking a door as a household member disarms it. |
 | `Alarm.PinLength` | `{ 4, 6 }` | Digits a PIN has, at least and at most. |
 | `Alarm.WrongPins` | `3` | Wrong PINs in a row that set it off. |
+| `Alarm.PinLockout` | `60` | Seconds the keypad shuts after that many wrong PINs while the alarm is off. |
 | `Alarm.AutoArm` | `90` | Seconds after the house is left empty and locked that it arms itself. |
 | `Alarm.Motion` | `2.0` | Seconds between checks for someone without a key inside. |
 

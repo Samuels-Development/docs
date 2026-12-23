@@ -41,6 +41,7 @@ return {
         KeyDisarms = true, -- a household member unlocking a door (with their key, or from the panel) disarms it
         PinLength = { 4, 6 }, -- digits a PIN has, at least and at most
         WrongPins = 3, -- wrong PINs in a row at the keypad set it off
+        PinLockout = 60, -- seconds the keypad takes no PIN after that many wrong ones while the alarm is not set
         AutoArm = 90, -- with auto-arm on, seconds after the house is left empty with every door locked that it arms itself
         Motion = 2.0, -- seconds between looks for someone without a key inside an armed-away house
     },
