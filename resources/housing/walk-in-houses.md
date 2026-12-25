@@ -6,23 +6,27 @@
 
 | | Count |
 |---|---|
-| Walk-in houses | 180 |
-| Detached garages | 15 |
-| Working garage doors | 25 |
-| Houses with a basement | 177 |
+| Walk-in houses | 203 |
+| Detached garages | 21 |
+| Working garage doors | 33 |
+| Houses with a basement | 199 |
 
-The pack lists 195 entries: the 180 houses plus the 15 detached garages, which are entries of their own. The houses are in Mirror Park and South Los Santos (Rancho, Davis, Strawberry, Grove Street and nearby).
+The pack lists 224 entries: the 203 houses plus the 21 detached garages, which are entries of their own. The houses are in Mirror Park, South Los Santos (Rancho, Davis, Strawberry, Grove Street and nearby) and Paleto Bay. 24 of the South Los Santos ones are small garages with a one-room home inside, which are [not sold by default](#garages).
 
 Each house carries its own data: porch position, doors, floor area, floor plan, levels and surfaces. `sd-housing` reads it through the pack's exports, so there is nothing to configure per house.
 
 ## Importing
 
-Open `/housingadmin` and press **Import walk-in houses**, or run `sdh_walkin_import` in the server console.
+Open `/housingadmin`, go to **Properties** and press **Import walk-in houses** (**Sync walk-in houses** once you have some), or run `sdh_walkin_import` in the server console.
 
 - Each house is named after its street and put up for sale.
 - Its price is its floor area times `PricePerSqm`, rounded to `RoundTo`, and never below `MinPrice`.
 - A detached garage is imported with its house.
 - Importing again adds houses that are new and brings the doors and entrances of the others up to date. Owners, keys, prices and names are never touched.
+
+::: warning Updating to Interiors 0.9.5?
+Import again, or the 26 new Paleto Bay houses do not become houses. If you keep your old `walkin.lua`, also add the Paleto Bay [region](#regions).
+:::
 
 Import again after every update of `sd-housing-interiors`.
 
@@ -32,7 +36,11 @@ Most walk-in houses have a basement the size of the house's floor plan, 2.6 m hi
 
 ## Garages
 
-A house's garage comes with it. With `BundleGarages = true` a detached garage is owned, locked and keyed with its house and is never sold on its own. A house with a garage gets a garage point on import, inside the garage and facing out of its door (`qbx_garages`).
+A house's garage comes with it. With `BundleGarages = true` a detached garage is owned, locked and keyed with its house and is never sold on its own. A house with a garage door gets its garage point inside the garage, facing out of the door.
+
+A house without one gets a parking space outside: its driveway, the kerb or its yard. This happens by itself when `sd-housing` starts. Set `GarageSpots = false` to leave parking spaces out. An admin can move or remove any of them on the property's [Garage card](./admin-panel#properties).
+
+24 small garages in South Los Santos have a one-room home inside. They are not sold and stay shut while nobody owns them. Whoever owns one keeps it. Set `SellGarages = true` to sell them like houses.
 
 A garage door only opens for the people who may enter the house: the owner, a key that opens the doors or the garage, or an admin. The prompt shows on foot within `Doors.Garage.Distance` metres and from a vehicle within `Doors.Garage.Vehicle` metres. Owners can pick another garage door design in decorate mode, see [Decorating](./decorating#garage-doors).
 
@@ -50,13 +58,20 @@ Default regions:
 | Grove Street, Davis, Rancho and Strawberry | `grove`, `davis`, `rancho`, `straw` | Open |
 | Vinewood | `hills`, `wvine`, `dtvine` | Work in progress |
 | Vespucci Canals | `canals` | Work in progress |
+| Paleto Bay | `paleto` | Open |
 | Everywhere else | every area no other region names | Work in progress |
 
 An area is the part of a house's key after `sdwi_`, for example `mirr` in `sdwi_mirr_04_0`. It is the map file the house is in, which is not always the district its street name suggests.
 
 ::: info
-The current pack has houses in the first two regions and a few in **Everywhere else**. Open that region on the Overview if you want those houses on the market.
+The current pack has houses in Mirror Park, South Los Santos and Paleto Bay.
 :::
+
+Keeping a `walkin.lua` from before 0.9.5? Add this to `Regions`, above the `elsewhere` line. Without it Paleto Bay counts as Everywhere else and stays closed.
+
+```lua
+{ id = 'paleto', label = 'Paleto Bay', areas = { 'paleto' }, enabled = true },
+```
 
 ## Open Houses
 
@@ -74,6 +89,8 @@ With `Doors.OpenHouse = true` a house for sale stands unlocked so buyers can loo
 | `RoundTo` | `5000` | Prices are rounded to this. |
 | `BundleGarages` | `true` | A detached garage comes with its house. |
 | `GaragePrice` | `45000` | What a garage costs when `BundleGarages` is off. |
+| `SellGarages` | `false` | Sell the 24 small garages with a home inside like houses. |
+| `GarageSpots` | `true` | A house without a garage door gets a parking space as its garage. |
 | `Regions` | see above | Each region: `id`, `label`, `areas` or `rest = true`, and `enabled`. |
 
 See the [full file](./full-config-walkin).

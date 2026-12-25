@@ -79,6 +79,9 @@ return {
     Decor = {
         BoxMargin = 0.1, -- metres decor may reach past a flat's walls (its party walls are 0.2 thick)
         StreamDistance = 14.0, -- metres from a flat's box its furniture is drawn (a house's: config.Decor.StreamDistance)
+        -- A flat you have no key to, its front door locked: its furniture is only drawn this many metres from that door.
+        -- false: every flat of the floor within StreamDistance (costs fps on a floor of furnished flats).
+        DoorDistance = 6.0,
     },
 
     -- /apartment (admins): look a flat up, give one to a player, move someone out, go to a door or a tower's lobby.

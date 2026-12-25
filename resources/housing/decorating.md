@@ -136,6 +136,8 @@ Restyling windows, garage doors, sliding doors, the basement railing and joinery
 | `ForceRooms` | `true` | Put every spawned piece in the room of the interior it stands in. |
 | `Lights.Max` | `12` | Catalogue lamps lit at once, the nearest to you. |
 | `Lights.Fixtures` | `true` | The 86 light fittings. |
+| `Lights.Shadows` | `true` | Light fittings cast shadows. `false` helps FPS in rooms with many lamps, but light passes through walls. |
+| `Lights.ShadowCommand` | `'lampshadows'` | A player's own switch for lamp shadows. `false` for no command. |
 | `Camera` | | The build camera and house view: speeds, field of view, the sandbox. |
 | `Walls` | | `MaxLength`, `Snap`, `Angle` and `Styles`. |
 | `Floors` | | `MaxSize`, `Grid`, `Headroom` and `Styles`. |

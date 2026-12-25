@@ -78,6 +78,16 @@ A flat's panel offers the views in `PanelViews`: `home`, `doors`, `keys`, `activ
 
 A flat is decorated like a walk-in house, but decor is held to the flat's own walls (`Decor.BoxMargin`), and only the decor of flats near you on your floor is drawn (`Decor.StreamDistance`).
 
+## Mirrors
+
+Mirrors in the lobbies, lift halls and lifts show real reflections. To turn them off for everyone, add this to `server.cfg`:
+
+```cfg
+setr sd_towers_mirrors 0
+```
+
+Players can turn them off for themselves with `/towermirrors`.
+
 ## Ownership Rules
 
 - A flat counts toward `Properties.MaxOwned` only when `CountsTowardMax = true`. By default a character can have a flat and up to `MaxOwned` houses.
@@ -125,6 +135,7 @@ For `Admin.Group` (`group.admin` by default):
 | `PanelViews` | `{ 'home', 'doors', 'keys', 'activity', 'house' }` | What the home panel offers in a flat. |
 | `Decor.BoxMargin` | `0.1` | Metres decor may reach past a flat's walls. |
 | `Decor.StreamDistance` | `14.0` | Metres from a flat its furniture is drawn. |
+| `Decor.DoorDistance` | `6.0` | A locked flat you have no key to: its furniture is only drawn this many metres from its front door. `false` to always draw it. |
 | `Admin.Command`, `Admin.Group` | `'apartment'`, `'group.admin'` | The admin command and who may use it. |
 
 See the [full file](./full-config-apartments). The exports for other resources are on the [developer page](./developers#apartments).

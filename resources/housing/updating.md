@@ -26,7 +26,11 @@ When a release adds new streamed files, run `refresh` in the server console befo
 
 ## After Updating the Interiors Pack
 
-Import the walk-in houses again: `/housingadmin` and **Import walk-in houses**, or `sdh_walkin_import` in the server console. The import adds new houses and brings the doors and entrances of the others up to date. Owners, keys, prices and names are never touched.
+Import the walk-in houses again: `/housingadmin`, **Properties**, **Sync walk-in houses**, or `sdh_walkin_import` in the server console. The import adds new houses and brings the doors and entrances of the others up to date. Owners, keys, prices and names are never touched.
+
+::: warning
+Interiors 0.9.5 adds Paleto Bay. Its houses only become homes after this import.
+:::
 
 ## After Updating the Towers
 

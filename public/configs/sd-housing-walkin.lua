@@ -13,6 +13,16 @@ return {
     BundleGarages = true,
     GaragePrice = 45000, -- what a garage costs when BundleGarages is off
 
+    -- 24 small buildings in South Los Santos are really the garages of the houses beside them, with a one-room home
+    -- inside. false: they are not sold, and stay shut while nobody owns them; whoever has one keeps it, and an admin can
+    -- open any of them in the panel. true: sold like any house.
+    SellGarages = false,
+
+    -- A house with no garage of its own gets a parking space as its garage: its driveway, the kerb outside or its yard
+    -- (the pack has one for nearly every house; move or remove any of them in the admin panel). false: only houses with a
+    -- garage door have a garage, and the spaces of houses nobody owns are taken back at the next start.
+    GarageSpots = true,
+
     -- Regions: the pack's houses by where they are, each region open or work in progress. Every house of a region that
     -- is work in progress is closed - the house the game built, shut: no interior, nobody goes in, not for sale - until
     -- the region is opened. `enabled` is how a region stands until an admin says otherwise on the panel's Overview
@@ -26,6 +36,7 @@ return {
         { id = 'grove', label = 'Grove Street, Davis, Rancho and Strawberry', areas = { 'grove', 'davis', 'rancho', 'straw' }, enabled = true },
         { id = 'vinewood', label = 'Vinewood', areas = { 'hills', 'wvine', 'dtvine' }, enabled = false },
         { id = 'canals', label = 'Vespucci Canals', areas = { 'canals' }, enabled = false },
+        { id = 'paleto', label = 'Paleto Bay', areas = { 'paleto' }, enabled = true },
         { id = 'elsewhere', label = 'Everywhere else', rest = true, enabled = false },
     },
 }

@@ -32,7 +32,7 @@ From the Overview an admin can:
 
 ## Properties
 
-A searchable list of every property. Search by name, key, owner or keyholder, and filter by All, For sale, Owned, Garages or Closed. Each property opens in a drawer:
+A searchable list of every property. Search by name, key, owner or keyholder, and filter by All, For sale, Owned, Garages, No garage or Closed. Each property opens in a drawer:
 
 | Section | What an admin does there |
 |---------|--------------------------|
@@ -40,7 +40,8 @@ A searchable list of every property. Search by name, key, owner or keyholder, an
 | Owner | Set the owner from the players online or by identifier (the citizenid on Qbox and QBCore), or take the property back. |
 | Keys | Give a key, or take one back. |
 | Doors | Pick the property's doors from the world, and turn their locks. |
-| Inside | Place or remove the stash, wardrobe and garage points. |
+| Garage | See where the garage is and teleport to it. Move it with a see-through car (aim, turn it with the wheel, click to park) or type the coordinates. Reset it to the pack's spot, or remove it. |
+| Inside | Place or remove the stash and wardrobe points. |
 | Decor | See the pieces and what they cost, and clear the decor. |
 | Entrance | Move the entrance: where the property's prompt for buying, its menu and the doorbell is. |
 | Walk-in house | Close one house or open it again, and take its basement away or give it back. |
@@ -55,7 +56,7 @@ A teleport property also has an **Inside** section for its interior. See [Telepo
 1. Stand at the building's door.
 2. Open `/housingadmin` and choose **Add a property here**. Set its name, kind and price.
 3. Open its drawer and pick its doors: aim at a door and press `E`. A double door takes both leaves.
-4. Place its stash, wardrobe and garage points if you want them.
+4. Place its stash and wardrobe points, and its garage, if you want them.
 
 Deleting a property removes it with its owner and keys. Its log stays.
 

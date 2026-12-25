@@ -13,8 +13,25 @@ return {
     OnSale = 'refund', -- a property sold back to the market: 'refund' (decor removed, Refund paid to the seller),
                        -- 'keep' (it stays for the next owner) or 'clear' (removed, nothing back)
 
+    -- Themed sets of the furniture catalogue: false takes a set out of the shop (the server refuses to sell it; pieces
+    -- already placed stay, move and sell back as before). criminal: drug-lab tables and kit, weapon crates and cases,
+    -- cash, gold and safes; holiday: Christmas trees, presents, pumpkins and other seasonal pieces; party: speakers,
+    -- stage lights, balloons, flight cases and the like; workshop: extra garage and workshop tools and stands.
+    -- (Items a newer game build brought are sold only where sv_enforceGameBuild is at least that build.)
+    CatalogSets = { criminal = true, holiday = true, party = true, workshop = true },
+
     MaxPieces = 350, -- per property: every item, wall, floor and flight of stairs counts as one
-    StreamDistance = 70.0, -- metres from a property its decor is spawned (and taken down again past it)
+    -- When a walk-in house's decor is spawned (and a hand-made property's): not for players just driving past. Inside it,
+    -- at once; within Stream.Near of its walls, at once unless driving faster than Stream.PassSpeed; within
+    -- StreamDistance, once you have stayed Stream.Linger seconds without speeding past. It is taken down again past
+    -- StreamDistance + Stream.Keep. Tower flats have their own (config.Apartments.Decor.StreamDistance).
+    StreamDistance = 45.0, -- metres from a property's walls its decor is spawned once you linger near it
+    Stream = {
+        Near = 20.0, -- metres from its walls it is spawned at once (on foot, or driving slower than PassSpeed)
+        Linger = 3.0, -- seconds within StreamDistance, not speeding past, before it is spawned
+        PassSpeed = 6.0, -- m/s (about 22 km/h): driving faster than this is passing by, and nothing is spawned for it
+        Keep = 15.0, -- metres past StreamDistance it stays before it is taken down (no flicker at the edge)
+    },
     Radius = 22.0, -- metres from the entrance decor may go in a property whose shape is not known (made by hand)
     BoxMargin = 0.6, -- metres a walk-in house's box is grown by (decor may stand on its walls' outer skin)
     ForceRooms = true, -- put every spawned piece in the room of the interior it stands in (props inside an MLO)
@@ -25,6 +42,10 @@ return {
         -- floor and table lamps, LED strips and neon, each lit by lights in its own model (shadows, glow and all) -
         -- they head the Lighting category. false leaves them out.
         Fixtures = true,
+        -- Do the light fittings cast shadows? false: none do, for more fps in a room with many lamps - but their light
+        -- then passes through walls and floors. While true, a player can turn them off for themselves.
+        Shadows = true,
+        ShadowCommand = 'lampshadows', -- that player's own switch, remembered (false: no command)
     },
 
     -- The build camera (decorate mode, key C - rebindable - or the HUD's button): a free camera inside the property to
@@ -112,8 +133,8 @@ return {
             concrete             = { label = 'Concrete', price = 90, look = 9 },
             board_formed         = { label = 'Board-formed concrete', price = 120, look = 13 },
             concrete_block       = { label = 'Concrete block', price = 65, look = 8 },
-            -- railings (half height, see-through; as a room's look it stands in as paint)
-            railing              = { label = 'Balustrade', price = 80, look = 6 },
+            -- railings (half height, see-through; built from Build > Walls, never a look a wall is painted with)
+            railing              = { label = 'Balustrade', price = 80 },
         },
     },
 
