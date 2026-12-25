@@ -74,7 +74,7 @@ A keypad burner phone that runs a street business, free and open source: corner 
 Floating interaction prompts drawn on the thing you look at, free and open source: options on a drum, hold options, keyboard and controller, a small API for points on coordinates, entities, models and bones, and a drop-in stand-in for ox_target, qtarget and qb-target.
 
 ### [Advanced Housing](/resources/housing/)
-A property system built for walk-in houses and apartment towers, in beta: 180 of the game's own houses with real interiors behind their front doors, 502 flats in four towers, a realtor with listings and floor plans, keys and door locks, a home panel on the wall, cameras, an intercom, an alarm and break-ins, full decorating with 446 furniture pieces, and an admin panel over it all.
+A property system built for walk-in houses and apartment towers, in beta: 179 of the game's own houses in Mirror Park, South Los Santos and Paleto Bay with real interiors behind their front doors, 502 flats in four towers, a realtor with listings and floor plans, keys and door locks, a home panel on the wall, cameras, an intercom, an alarm and break-ins, full decorating with 446 furniture pieces, and an admin panel over it all.
 
 ---
 

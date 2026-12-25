@@ -6,12 +6,13 @@
 
 | | Count |
 |---|---|
-| Walk-in houses | 203 |
+| Walk-in houses | 179 |
 | Detached garages | 21 |
+| Small garages with a one-room home inside | 24 |
 | Working garage doors | 33 |
-| Houses with a basement | 199 |
+| Houses with a basement | 175 |
 
-The pack lists 224 entries: the 203 houses plus the 21 detached garages, which are entries of their own. The houses are in Mirror Park, South Los Santos (Rancho, Davis, Strawberry, Grove Street and nearby) and Paleto Bay. 24 of the South Los Santos ones are small garages with a one-room home inside, which are [not sold by default](#garages).
+The pack lists 224 entries: the 179 houses, the 21 detached garages and the 24 small garages. The houses are in Mirror Park, South Los Santos (Rancho, Davis, Strawberry, Grove Street and nearby) and Paleto Bay. The 24 small garages are in South Los Santos and are [not sold by default](#garages).
 
 Each house carries its own data: porch position, doors, floor area, floor plan, levels and surfaces. `sd-housing` reads it through the pack's exports, so there is nothing to configure per house.
 

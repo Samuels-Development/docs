@@ -16,7 +16,7 @@ Start with [Installation](./installation). It covers all four resources, the sta
 |----------|------------|
 | `sd-housing` | The script: properties, keys, locks, the home panel, security, decorating, the realtor and the admin panel. |
 | `sd-housing-assets` | Every model and texture `sd-housing` streams. Required. |
-| `sd-housing-interiors` | The walk-in pack: generated interiors inside 203 of the game's own houses in Mirror Park, South Los Santos and Paleto Bay, with 21 detached garages and 33 working garage doors. |
+| `sd-housing-interiors` | The walk-in pack: generated interiors inside 179 of the game's own houses in Mirror Park, South Los Santos and Paleto Bay, with 21 detached garages and 33 working garage doors. |
 | `sd-housing-towers` | Four apartment towers with 502 flats, lobbies, lifts and P1 garages. |
 
 ## Key Features
