@@ -15,6 +15,7 @@ local config = {
 
     Properties = require 'configs.shared.properties', -- buying, selling, keys, the entrance prompt, blips
     Realtor = require 'configs.shared.realtor', -- the listings: the agency's desk, realtors selling to a client, photos
+    Signs = require 'configs.shared.signs', -- the for-sale signs out front: each house's own board, SOLD riders
     Doors = require 'configs.shared.doors', -- the locks: who may turn them, what a sale does to them, the prompt
     Points = require 'configs.shared.points', -- inside a property: the stash, the wardrobe, the garage
     Walkin = require 'configs.shared.walkin', -- importing the walk-in pack's houses: prices, names, garages
@@ -23,7 +24,9 @@ local config = {
     Security = require 'configs.shared.security', -- the intercom, the alarm, breaking in; which phone and dispatch to use
     Safes = require 'configs.shared.safes', -- safes bought in decorate mode: combinations, tiers, what cracking one takes
     Interiors = require 'configs.shared.interiors', -- teleport properties: GTA interiors, shell packs, built shells; the Shell Creator
+    Studio = require 'configs.shared.creator', -- the Shell Studio: building shells - storeys, stairs, rooms - and its limits
     Apartments = require 'configs.shared.apartments', -- apartment towers: flats sold at the front desk, a starter flat per character
+    CarLift = require 'configs.shared.carlift', -- the towers' Vauclair car lifts: who may use them, timings, what fits in a cab
 
     Admin = require 'configs.shared.admin', -- the /housingadmin panel
 }

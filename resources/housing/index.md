@@ -53,7 +53,7 @@ A property can also be made by hand at any building: an admin stands at its door
 
 ### Decorating
 
-- A catalogue of 446 furniture pieces, plus 86 light fittings that light the room, picture frames and safes.
+- A catalogue of 1,877 furniture pieces, plus 86 light fittings that light the room, picture frames and safes.
 - Walls, floors, stairs and doors built in the room. Tall houses can become two storeys.
 - Paint, wallpaper and flooring for the house's own surfaces, door styles, window glass and treatments, garage door designs and joinery.
 
@@ -73,7 +73,7 @@ One panel (`/housingadmin`) with an overview, every property in a drawer, a map 
 | Garages | `qbx_garages`, `jg-advancedgarages`, `qb-garages`, `cd_garage`, `okokGarage` and [16 more](./keys-locks#garage-scripts) |
 | Wardrobe | A clothing resource, opened through a client event (`illenium-appearance` by default) |
 | Phones | `lb-phone`, `qb-phone`, `sd-phone`, `npwd`, `qs-smartphone-pro`, `qs-smartphone`, `gcphone`, `gksphone`, `yseries`, `roadphone`, `codem-phone` |
-| Dispatch | `ps-dispatch`, `cd_dispatch`, `lb-tablet`, `origen_police`, `tk_dispatch`, `rcore_dispatch`, `fd_dispatch`, `mt_dispatch`, `qs-dispatch`, `redutzu-mdt`, `sd-phone` (its MDT) |
+| Dispatch | `ps-dispatch`, `cd_dispatch`, `lb-tablet`, `origen_police`, `tk_dispatch`, `rcore_dispatch`, `fd_dispatch`, `qs-dispatch`, `redutzu-mdt`, `sd-phone` (its MDT) |
 | Voice | `pma-voice` for intercom calls |
 
 The inventory, garage and wardrobe integrations are optional. A property only offers what is running.

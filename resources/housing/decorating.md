@@ -34,7 +34,11 @@ Both keys can be rebound in the FiveM key bindings. With `Camera.Sandbox = true`
 
 ## Furniture
 
-The catalogue holds 446 pieces of the game's own props in 14 categories, each with a rendered thumbnail and a price: Seating, Tables, Beds, Storage, Lighting, Electronics, Kitchen, Bathroom, Decor, Plants, Office, Outdoor, Gym and Misc.
+The catalogue holds 1,877 pieces of the game's own props in 19 categories, each with a rendered thumbnail and a price: Seating, Tables, Beds, Storage, Lighting, Electronics, Kitchen, Bar, Bathroom, Decor, Plants, Office, Outdoor, Garage, Gym, Seasonal, Party, Contraband and Misc.
+
+131 of them came with newer game builds and are sold only when `sv_enforceGameBuild` is high enough. All of them need 3889.
+
+Four themed sets can be switched off in `CatalogSets`: `criminal`, `holiday`, `party` and `workshop`.
 
 On top of the catalogue file:
 

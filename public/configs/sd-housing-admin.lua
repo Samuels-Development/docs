@@ -7,5 +7,5 @@ return {
     OpenAnyDoor = true, -- whoever holds EditAce may turn any lock in the world, not only from the panel
 
     LogLimit = 300, -- log entries the panel's Log tab loads
-    RefreshMs = 4000, -- ms between snapshot refreshes while the panel is open (sales and locks by players)
+    RefreshMs = 10000, -- ms between snapshot refreshes while the panel is open (sales and locks by players)
 }

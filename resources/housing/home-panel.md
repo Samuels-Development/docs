@@ -22,7 +22,7 @@ From the panel the household can:
 
 ## Placement
 
-With `AutoPlace = true` a property without a panel gets one beside its front door the first time its owner is inside. Who may move it is set by `Movers`: `'owner'`, or `'decorate'` for the owner and the keys that open decorating. With `Refit = true` a panel whose wall changed under it is slid back onto the wall, or put by the front door.
+With `AutoPlace = true` a property without a panel gets one beside its front door the first time anybody is inside. With `false` the owner picks the wall the first time they are inside. Who may move it is set by `Movers`: `'owner'`, or `'decorate'` for the owner and the keys that open decorating. With `Refit = true` a panel whose wall changed under it is slid back onto the wall, or put by the front door.
 
 In a teleport property the panel is put up on the wall behind the way in.
 

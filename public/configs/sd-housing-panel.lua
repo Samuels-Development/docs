@@ -3,7 +3,7 @@
 -- the activity, decorating, moving the panel itself. Its model streams from sd-housing-assets.
 return {
     Enabled = true,
-    AutoPlace = true, -- a property without a panel gets one beside its front door the first time its owner is inside
+    AutoPlace = true, -- a property without a panel gets one beside its front door the first time anybody is inside; false: its owner picks the wall the first time they are inside
     Refit = true, -- a panel whose wall changed under it (the house rebuilt) is slid back onto it, else put by the front door
     Height = 1.45, -- metres above the floor its middle goes (placed by itself)
     Movers = 'owner', -- who may move it: 'owner', or 'decorate' (the owner and the keys that open decorating)

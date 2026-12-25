@@ -242,7 +242,7 @@ Neither is possible while the house has an open mortgage. Letters and parcels go
 | `Items.Enabled` | `true` | The tablet items. |
 | `Items.Who` | `'anyone'` | `'anyone'` or `'realtors'`. |
 | `Items.List` | `{ realtor_tablet = 'plain', realtor_tablet_folio = 'folio' }` | Item names and their tablet style. |
-| `Photos.Hour`, `Photos.Weather`, `Photos.Fov` | `17`, `'EXTRASUNNY'`, `50.0` | How the admin's listing photos are taken. |
+| `Photos.Hour`, `Photos.Weather`, `Photos.Fov` | `'auto'`, `'CLEAR'`, `50.0` | How the admin's listing photos are taken. `'auto'` picks an hour around midday by the way the house faces, or set 0 to 23. |
 | `Camera.Enabled` | `true` | Realtors' own photos. `PerListing`, `Range`, `Width`, `Quality`, `Fov` set them up. |
 | `Share.Enabled` | `true` | AirShare. |
 | `Share.Upload` | `'auto'` | `'auto'`, `'sd-phone'`, `'fivemanage'` or `false`. |

@@ -24,6 +24,7 @@ return {
     Interact = {
         Distance = 1.6, -- metres from the entrance the prompt shows
         Key = 38, -- control that opens it (38 = E)
+        Mode = 'auto', -- 'auto' (a target on the front door when a target resource runs), 'target' or 'textui' (the [E] prompt)
     },
     -- Someone without a key can ring: the owner and keyholders who are on are told who is at which door.
     Doorbell = {

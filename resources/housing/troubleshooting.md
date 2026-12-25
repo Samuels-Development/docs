@@ -71,7 +71,7 @@ The admin panel's drawer says so when `ox_inventory` or a supported garage scrip
 
 ## Home Panel Is Missing or Cannot Be Used
 
-- `Panel.Enabled` and `Panel.AutoPlace` must be `true` for a panel to be placed automatically. It is placed the first time the owner is inside.
+- `Panel.Enabled` and `Panel.AutoPlace` must be `true` for a panel to be placed automatically. It is placed the first time anybody is inside.
 - The panel's model comes from `sd-housing-assets`. Check that it is started.
 - Stand within `Panel.Interact.Distance` metres. Without a target resource, use the prompt.
 - A panel can be reset with the [`ResetHomePanel`](./developers#resethomepanel) export.

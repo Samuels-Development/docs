@@ -88,6 +88,7 @@ return {
         -- sky or snow reflected in it) never washes it out. false: only the screen model's own texture, lit by the game.
         Unlit = true,
         Follow = true, -- the tablet moved with the hand by the script, so the page never trails the glass (false: attached)
+        Steady = true, -- the hold held still while the tablet is up, so small type never shimmers (false: the hands sway)
         -- How much of the curve that corrects the page's colours for the game's tone mapping it gets (0-1): 1 the whole
         -- curve (measured on a lit screen: right with Unlit = false), less to lift the greys, 0 or false none.
         Tone = 0.85,
@@ -197,11 +198,14 @@ return {
     },
 
     -- Every listing's photo is taken in the game by an admin: the admin panel's Properties tab, or a property's drawer.
-    -- The camera finds the house's front from the street by itself and takes it at this hour, under this weather.
+    -- The camera finds the house's front from the street by itself and takes it at this hour, under this weather, with
+    -- no snow on the ground whatever the server's weather is.
     Photos = {
-        Hour = 17, -- 0-23
-        Weather = 'EXTRASUNNY',
+        Hour = 'auto', -- 'auto': midday (10:30-15:00), earlier for a front that looks east, later for one that looks west; or 0-23
+        Weather = 'CLEAR', -- CLEAR is sunny and soft; EXTRASUNNY is brighter and harsher
         Fov = 50.0,
+        Inside = 4, -- photos of a walk-in house's inside an admin's shoot adds to its listing (a storey each, then a second of a big one); 0: none
+        InsideFov = 60.0, -- the lens inside (vertical degrees): wide, as rooms are photographed
     },
 
     -- A realtor's own photos of a listing: on its sheet in the tablet, Take photo puts the realtor behind a camera where

@@ -102,7 +102,7 @@ Edit the file, then restart `sd-housing`. It streams nothing itself, so it can b
 | `EditAce` | `'sd_housing.edit'` | The ace every change needs. |
 | `OpenAnyDoor` | `true` | Whoever holds the edit ace may turn any lock in the world. |
 | `LogLimit` | `300` | Log entries the panel's Log tab loads. |
-| `RefreshMs` | `4000` | Milliseconds between refreshes while the panel is open. |
+| `RefreshMs` | `10000` | Milliseconds between refreshes while the panel is open. |
 
 The other files are covered on their feature pages: [Realtor](./realtor#configuration), [Keys & Locks](./keys-locks#door-settings), [Walk-in Houses](./walk-in-houses#configuration), [Apartment Towers](./apartments#configuration), [Home Panel](./home-panel#configuration), [Security](./security#configuration), [Decorating](./decorating#configuration) and [Teleport Properties](./shell-creator#configuration).
 

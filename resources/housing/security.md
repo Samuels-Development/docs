@@ -9,7 +9,7 @@ A house's security has six parts: cameras, the intercom, an alarm, break-ins, sa
 | | Supported |
 |---|---|
 | Phones | `lb-phone`, `qb-phone`, `sd-phone`, `npwd`, `qs-smartphone-pro`, `qs-smartphone`, `gcphone`, `gksphone`, `yseries`, `roadphone`, `codem-phone` |
-| Dispatch | `ps-dispatch`, `cd_dispatch`, `lb-tablet`, `origen_police`, `tk_dispatch`, `rcore_dispatch`, `fd_dispatch`, `mt_dispatch`, `qs-dispatch`, `redutzu-mdt`, `sd-phone` (its MDT) |
+| Dispatch | `ps-dispatch`, `cd_dispatch`, `lb-tablet`, `origen_police`, `tk_dispatch`, `rcore_dispatch`, `fd_dispatch`, `qs-dispatch`, `redutzu-mdt`, `sd-phone` (its MDT) |
 
 To add your own, edit `bridge/server/phone.lua` or `bridge/server/dispatch.lua`. Both ship open.
 
